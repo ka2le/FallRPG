@@ -84,3 +84,44 @@ test('survivor renders one integrated sword sheet for every equipment type and a
     expect(pose.calls[0].args).toEqual(equivalent.calls[0].args);
   }
 });
+test('walking holds a steady body height and cadence through rendered movement',async({page})=>{
+  await enter(page);
+  await page.evaluate(()=>{
+    const {game:g,renderer:r}=fallhacker;g.monsters=[];g.loot=[];g.swing=null;
+    Object.assign(g.player,{x:58*32,y:23*32,attack:99});
+    const animation=r.survivorAnimation,sample=animation.sample.bind(animation);
+    window.walkFrames=[];animation.sample=game=>{
+      const frame=sample(game);walkFrames.push({...frame,time:game.time,x:game.player.x,moving:game.moving});return frame;
+    };
+  });
+  await page.keyboard.down('d');await page.waitForTimeout(700);await page.keyboard.up('d');
+  const playback=await page.evaluate(()=>{
+    const frames=walkFrames.filter(f=>f.moving&&f.x>58*32+8);
+    return {rows:frames.map(f=>f.row),columns:[...new Set(frames.map(f=>f.column))],changes:frames.filter((f,i)=>i&&f.row!==frames[i-1].row).length};
+  });
+  expect(playback.rows.length).toBeGreaterThan(5);expect(playback.rows.every(row=>row===1||row===2)).toBe(true);
+  expect(playback.columns).toEqual([0]);expect(playback.changes).toBeGreaterThanOrEqual(2);expect(playback.changes).toBeLessThanOrEqual(4);
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(()=>walkFrames.at(-1).row)).toBe(0);
+  const registration=await page.evaluate(async()=>{
+    const {SurvivorAnimation}=await import('/src/survivor-animation.js'),r=fallhacker.renderer,previous=r.survivorAnimation;
+    const c=document.createElement('canvas');c.width=160;c.height=160;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+    const measurements=[];
+    try{
+      for(let direction=0;direction<8;direction++){
+        r.survivorAnimation=new SurvivorAnimation();
+        const game={time:0,player:{x:80,y:120,face:direction*Math.PI/4},swing:null},tops=[];
+        for(const travel of [0,5,24]){
+          game.time+=.02;game.player.x+=travel;ctx.clearRect(0,0,160,160);r.survivor(ctx,game);
+          const data=ctx.getImageData(0,0,160,160).data;
+          let top=160;for(let y=0;y<160;y++)for(let x=0;x<160;x++)if(data[(y*160+x)*4+3]>128)top=Math.min(top,y);
+          tops.push(top);
+        }
+        measurements.push(tops);
+      }
+    }finally{r.survivorAnimation=previous;}
+    return measurements;
+  });
+  for(const tops of registration)expect(Math.max(...tops)-Math.min(...tops)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:'artifacts/walking-stable.png'});
+});

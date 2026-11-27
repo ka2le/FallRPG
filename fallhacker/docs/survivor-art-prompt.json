@@ -29,7 +29,7 @@
       1448,
       1086
     ],
-    "registration": "Whole equal cells at one scale, per-view pelvis anchors and per-action planted-sole offsets compensate for authored transparent padding. See src/survivor-animation.js.",
-    "runtime": "Distance-driven walking; attack phase follows existing normal/charged swing duration. All equipment shares the same integrated sword, with no detached weapon overlay. Combat stats, drops and rack artwork retain equipment identity."
+    "registration": "Whole equal cells at one scale. Ready/attack frames retain the authored pelvis and sole offsets. Walking uses per-view torso registration so the lifted foot does not shift the whole body vertically. See src/survivor-animation.js.",
+    "runtime": "Distance-driven walking changes step every 28 world pixels (about 5 changes per second at normal speed), with a 70ms stop grace and 6-degree facing hysteresis. Repeated renders of the same simulation tick preserve the step. Attack phase follows existing normal/charged swing duration. All equipment shares the same integrated sword, with no detached weapon overlay. Combat stats, drops and rack artwork retain equipment identity."
   }
 }

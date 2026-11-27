@@ -79,7 +79,7 @@ export class Renderer {
     c.drawImage(sheet,dir*sw,gait*sh,sw,sh,m.x-width/2,m.y+17-height,width,height);c.restore();
   }
   survivor(c,game){
-    const p=game.player,swing=game.swing,{column,row,progress}=this.survivorAnimation.sample(game);
+    const p=game.player,swing=game.swing,{column,row,progress,anchorY}=this.survivorAnimation.sample(game);
     if(swing&&progress>=.14&&progress<.72){
       const f=(progress-.14)/.58,reach=swing.charged?Math.min(swing.reach,90):36;
       c.save();c.translate(p.x,p.y-16);c.rotate(swing.angle);c.scale(1,.65);
@@ -90,7 +90,7 @@ export class Renderer {
     const height=layout.height,width=height*sw/sh;
     c.save();if(p.flash>0)c.filter='brightness(2)';else if(swing?.charged)c.filter='brightness(1.3)';
     // A whole authored cell keeps body, elbow, fingers and blade together.
-    c.drawImage(sheet,column*sw,row*sh,sw,sh,Math.round(p.x-layout.anchorsX[column]*width),Math.round(p.y+5-layout.solesY[row]*height),width,height);c.restore();
+    c.drawImage(sheet,column*sw,row*sh,sw,sh,Math.round(p.x-layout.anchorsX[column]*width),Math.round(p.y+5-anchorY*height),width,height);c.restore();
   }
   draw(game,dt) {
     const c=this.ctx,p=game.player,w=this.width,h=this.height;
