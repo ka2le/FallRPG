@@ -55,7 +55,7 @@ try {
   const screenshots = new URL('../hollow-pixel/artifacts/', import.meta.url);
   await mkdir(screenshots, { recursive: true });
   await page.goto(base);
-  assert.equal(await page.locator('.games a').count(), 3);
+  assert.equal(await page.locator('.games a').count(), 4);
   await checkFullscreen();
   // Browser-driven exits also have to restore the button's state.
   await page.getByRole('button', { name: 'Enter fullscreen' }).click();
@@ -67,6 +67,13 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: fileURLToPath(new URL('game-picker-mobile.png', screenshots)) });
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator('a[href="./fallhacker/"]').click();
+  await page.getByRole('button', { name: 'Enter the cave' }).click();
+  await page.locator('#world').waitFor();
+  assert.equal(await page.title(), 'FallHacker · The Weeping Hollow');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Choose another game' }).click();
+  await page.waitForURL(base);
   await page.locator('a[href="./wizard-combat/"]').click();
   await page.locator('#entry .game-picker-link').waitFor();
   await page.waitForFunction(() => !!document.querySelector('#world').dataset.engine && typeof window.hollowSnapshot === 'function', null, { polling: 100 });
@@ -106,7 +113,7 @@ try {
   await page.goto(`${base}bestiary.html?preview=1#seedling`);
   await page.waitForURL(`${base}wizard-combat/bestiary.html?preview=1#seedling`);
   assert.deepEqual(errors, [], `Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: fullscreen entry/exit, picker, narrow layout, all three production games, keyboard return, assets and legacy bestiary redirect under /FallRPG/.');
+  console.log('PASS: fullscreen entry/exit, picker, narrow layout, all four production games, keyboard return, assets and legacy bestiary redirect under /FallRPG/.');
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

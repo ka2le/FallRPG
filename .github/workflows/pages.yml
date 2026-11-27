@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'fallhacker/**'
       - 'wizard-combat/**'
       - 'hollow-pixel/**'
       - 'robot-rpg/**'
@@ -34,6 +35,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: |
+            fallhacker/package-lock.json
             wizard-combat/package-lock.json
             hollow-pixel/package-lock.json
             robot-rpg/package-lock.json
@@ -63,12 +65,24 @@ jobs:
       - name: Build Robot RPG
         run: npm run build
         working-directory: robot-rpg
-      - name: Assemble game picker and all three games
+      - name: Install FallHacker dependencies
+        run: npm ci
+        working-directory: fallhacker
+      - name: Test FallHacker gameplay
+        run: npm test
+        working-directory: fallhacker
+      - name: Build FallHacker
+        run: npm run build
+        working-directory: fallhacker
+      - name: Assemble game picker and all four games
         run: node scripts/build-site.mjs
         working-directory: .
       - name: Install browser for publishing checks
         run: npx playwright install --with-deps chromium --only-shell
         working-directory: hollow-pixel
+      - name: Check FallHacker desktop and touch interactions
+        run: npm run test:browser
+        working-directory: fallhacker
       - name: Check picker and game URLs under the Pages subpath
         run: node scripts/check-site.mjs
         working-directory: .

@@ -1,0 +1,25 @@
+{
+  "mode": "built-in image_gen",
+  "asset": "../public/assets/spindler-turn-walk.png",
+  "reference": "../public/assets/cave-atlas.png",
+  "prompt": "Use case: stylized-concept. Asset type: transparent pixel-art walking animation atlas for an existing game. Reference image: use ONLY the twelve-legged pearl abdomen cave spider at ROW TWO COLUMN TWO as creature identity and pixel shading reference; do not include other subjects. Create ONE sheet, strict 8 columns x 2 rows of equal square cells, landscape 2048x512 or 3072x768. Exactly 16 full-body sprites, each centered on identical ground-contact baseline, exactly same apparent body scale, generous transparent margin on every side, never cropped. Eight distinct anatomically redrawn views of this same creepy twelve-legged creature turning around its VERTICAL body axis on a horizontal floor. Fixed camera, 3/4 overhead RPG view for every frame. The abdomen stays upright and above the feet; all feet occupy the same receding horizontal ground plane. No rotating the entire drawing in screen space. ROW 1, left to right: facing south (toward viewer), southwest, west, northwest (away-left), north (away), northeast, east, southeast. ROW 2 same eight facing directions but ALTERNATE WALKING LEG POSE: six alternating legs planted and pushing backward, other six bent/lifted and reaching forward; exchange these roles relative to row1. Draw jointed flexing knees and hooked feet correctly in perspective, forelegs occlude torso from front, torso hides rear legs; eight perspectives must visibly differ in foreshortening and occlusion. Pearl-like pale luminous abdomen, small dark teal-eyed head, EXACTLY TWELVE wiry charcoal-purple chitin legs, damp muted colors matching reference. Creepy but logically weight-bearing turning gait, NOT a flat throwing star or pinwheel. Crisp pixel clusters, coherent size and lighting, no motion blur, no extra creatures, no text, no labels, no grid, no floor or shadow, genuine alpha transparency. Each sprite isolated in its cell.",
+  "layout": {
+    "columns": 8,
+    "rows": 2,
+    "directions": [
+      "south",
+      "southwest",
+      "west",
+      "northwest",
+      "north",
+      "northeast",
+      "east",
+      "southeast"
+    ],
+    "rowsMeaning": [
+      "alternating legs A planted",
+      "alternating legs B planted"
+    ],
+    "registration": "Whole fixed cells, no per-frame trimming, original aspect preserved; walk distance drives gait and turning."
+  }
+}

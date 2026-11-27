@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#0b1418"/><meta name="description" content="FallHacker. A melee descent into the silk caves of The Hollow."/>
+<title>FallHacker · The Weeping Hollow</title></head><body>
+<main id="game">
+  <canvas id="world" tabindex="0" aria-label="The Weeping Hollow. Click or tap ground to move, or a creature to pursue it. Nearby creatures are attacked automatically. Arrow keys or WASD also move."></canvas>
+  <nav class="corner" aria-label="Game controls">
+    <button id="map-toggle" class="icon-control" aria-label="Show cave map" aria-expanded="false" data-hint="Cave map · M" data-icon="map"></button>
+    <button id="fullscreen" class="icon-control" aria-label="Enter fullscreen" aria-pressed="false" data-hint="Fullscreen" data-icon="fullscreen"></button>
+    <button id="pause" class="icon-control" aria-label="Pause game" data-hint="Pause · Esc" data-icon="pause"></button>
+  </nav>
+  <canvas id="minimap" width="228" height="168" aria-label="Explored cave map" hidden></canvas>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="joystick" aria-hidden="true"><i></i></div>
+  <footer class="hud">
+    <div class="life"><div class="life-heading"><span class="gold"><span aria-hidden="true">◆</span> <b id="gold">0</b></span><strong id="hp-number">100 / 100</strong></div><div id="hp-meter" role="meter" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hp-fill"></i></div><small id="condition"></small></div>
+    <div class="weapon-anchor"><button id="pack" class="weapon-button" aria-label="Open weapons" aria-expanded="false" aria-controls="pack-panel" data-hint="Weapons · I"><canvas class="weapon-art" width="72" height="84" aria-hidden="true"></canvas><span id="weapon-name" class="sr-only">Worn dagger</span><span id="weapon-stats" class="sr-only">7–10 damage</span><span class="weapon-toggle" aria-hidden="true">⌃</span></button>
+      <section id="pack-panel" aria-label="Weapons" hidden><button id="close-pack" class="icon-control rack-close" aria-label="Close weapons" data-icon="close"></button><div id="weapons"></div><div id="weapon-detail"></div></section>
+    </div>
+    <div class="actions"><button id="potion" class="action potion" aria-label="Drink health potion" data-hint="Health potion · Q"><span class="item-icon vial" aria-hidden="true"></span><strong id="potion-count">5</strong><span id="potion-state" class="sr-only"></span></button><button id="special" class="action special" aria-label="Arm Charged Strike" aria-pressed="false" data-hint="Charged Strike · Space / right-click"><span class="strike-icon" data-icon="charge" aria-hidden="true"></span><strong id="special-state"></strong></button></div>
+  </footer>
+  <div id="control-hint" role="tooltip" hidden></div>
+  <dialog id="menu"><div id="menu-content"></div></dialog>
+  <dialog id="welcome"><h1>FallHacker</h1><p class="intro">The Weeping Hollow</p><button id="enter" class="start-action" aria-label="Enter the cave"><span data-icon="sword"></span>Start</button><p class="first-hint">Click to move. Stop to fight.</p><details class="welcome-help"><summary>Controls</summary><p>Tap a creature to pursue it. Drag or use WASD to move.<br>Space / right-click / the blade icon charges your next swing.<br>Q / the vial heals. Walk over drops to collect them.</p></details></dialog>
+  <div id="load-error" role="alert" hidden></div>
+</main><script type="module" src="./src/main.js"></script></body></html>

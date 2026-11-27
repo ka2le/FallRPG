@@ -1,0 +1,35 @@
+{
+  "mode": "built-in image_gen",
+  "asset": "../public/assets/survivor-sword-actions.png",
+  "reference": "../public/assets/cave-atlas.png",
+  "prompt": "Use case: stylized-concept. Asset type: production transparent pixel-art animation sprite atlas for the existing FallHacker top-down melee game. Reference image is identity/style reference ONLY: use the human survivor in the FIRST ROW, ignore all other subjects. Create the SAME lean pale male survivor with shaggy black hair, sleeveless ragged charcoal tunic, rope belt, ragged dark trousers and wrapped brown boots. He firmly holds ONE short straight silver steel sword with a small dark crossguard and brown grip in his RIGHT HAND in EVERY frame. Fingers visibly wrap the grip; sword, hand, bent elbow and shoulder form one anatomically coherent authored pose. No floating equipment. Do not include dagger, spear, shield or scabbard. Fixed slightly overhead three-quarter RPG camera, coherent pixel clusters and muted cave palette matching reference. Exactly ONE STRICT GRID OF 8 COLUMNS x 6 ROWS, 48 equal SQUARE cells, overall 2048x1536 landscape image. Absolutely no labels, grid lines, text or ground. Genuine transparent alpha. Every entire character including entire sword fits within its own cell with margin, never cropped or overlapping neighboring cells. Identical character scale across ALL cells, body height about 58% of cell height, soles registered at 78% cell height, central body/hips at x=50% in every cell; keep fixed framing for animation. Columns left to right in EVERY row: facing EAST (screen-right), SOUTHEAST, SOUTH (towards viewer), SOUTHWEST, WEST (screen-left), NORTHWEST, NORTH (away from viewer), NORTHEAST. Eight true anatomical views, never rotate a flat drawing in screen space. Every row uses exactly that same column order. ROW 1: neutral ready standing pose, sword gripped low beside right leg and angled safely forward, relaxed left arm. ROW 2: walking step A, left foot forward, right foot back, bent knees, sword-bearing arm near body maintaining firm grip. ROW 3: walking step B, opposite foot forward and opposite arm movement, same sword. ROW 4: attack preparation, weight on back foot, hips and torso coil, right shoulder and elbow pull sword back high for a horizontal cut. ROW 5: attack contact, front foot braced, hips and torso turn toward facing direction, right arm drives sword across the front of body toward enemy in that column's facing direction, blade extended and readable in perspective. ROW 6: attack follow-through, weight on front leg, sword and right hand finish across opposite side of body, left arm balances. All three attack rows must be visibly different, with genuine footwork, bending elbows and turning shoulders. Preserve correct perspective, foreshortening and front/back occlusion of the same right arm, hand and sword in every direction. Sword stays part of the character drawing, not a separate asset. No painted slash effects, no glow, no motion blur, no shadow, no duplicate weapons, no extra people or creatures. Precise equal-cell registration is critical.",
+  "layoutRefinementPrompt": "Use case: precise-object-edit. Edit this same 8-column by 6-row transparent game animation sheet. Preserve all 48 existing character identities, eight directional views, walking poses, sword-hand grip, attack stages and pixel art style. Correct ONLY the atlas layout and registration: every cell is exactly 1/8 of width by 1/6 of height. SHRINK each entire character INCLUDING sword by 25% so there is at least 15% cell-width/height transparent padding on ALL FOUR sides of EVERY cell. Nothing may cross or touch a cell boundary. Place the center of the pelvis at x=50% of each cell and the lowest boot sole at y=82% in ALL 48 cells, so animation never slides or changes size. The top of the head should be around y=22%, with sword tip always inside the remaining margin even during attacks. Keep ONE uniform scale for all characters. Whole sword and boots must not get cropped. Preserve genuine alpha. No text, labels or visible grid. Strict 8 columns 6 rows. Current sheet has feet bleeding into next row and swords touching adjoining columns: fix that with generous empty margins; do not enlarge the characters to fill the canvas.",
+  "layout": {
+    "columns": 8,
+    "rows": 6,
+    "directions": [
+      "east",
+      "southeast",
+      "south",
+      "southwest",
+      "west",
+      "northwest",
+      "north",
+      "northeast"
+    ],
+    "rowsMeaning": [
+      "ready",
+      "walking A",
+      "walking B",
+      "wind-up",
+      "contact",
+      "follow-through"
+    ],
+    "sourceSize": [
+      1448,
+      1086
+    ],
+    "registration": "Whole equal cells at one scale, per-view pelvis anchors and per-action planted-sole offsets compensate for authored transparent padding. See src/survivor-animation.js.",
+    "runtime": "Distance-driven walking; attack phase follows existing normal/charged swing duration. All equipment shares the same integrated sword, with no detached weapon overlay. Combat stats, drops and rack artwork retain equipment identity."
+  }
+}
