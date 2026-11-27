@@ -24,14 +24,30 @@ function notice(text){$('notice').textContent=text;$('notice').classList.add('sh
 let saveFailed=false;
 function save(){try{localStorage.setItem(SAVE_KEY,game.serialize());saveFailed=false;}catch{if(!saveFailed){notice('Progress could not save in this browser. Keep this tab open to continue.');saveFailed=true;}}}
 function clearInput(){keys.clear();stick.x=stick.y=0;touch=null;holding=false;$('joystick').style.display='none';}
-function setPack(open){packOpen=open;$('pack-panel').hidden=!open;$('pack').setAttribute('aria-expanded',String(open));clearInput();hideHint();if(open){renderWeapons();$('weapons').querySelector(`[data-index="${game.equipped}"]`).focus();}else $('pack').focus();}
+function positionPack(){
+  const anchor=$('pack').getBoundingClientRect(),width=$('pack-panel').getBoundingClientRect().width;
+  const center=Math.max(width/2+16,Math.min(innerWidth-width/2-16,anchor.left+anchor.width/2));
+  $('pack-panel').style.left=`${center-anchor.left}px`;
+}
+function setPack(open,{focus=true}={}){
+  packOpen=open;$('pack-panel').hidden=!open;$('pack').setAttribute('aria-expanded',String(open));hideHint();
+  if(open){
+    renderWeapons();positionPack();
+    const selected=$('weapons').querySelector(`[data-index="${game.equipped}"]`);
+    if(focus)selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest',inline:'center'});
+  }else if(focus)$('pack').focus({preventScroll:true});
+}
 function paintWeapon(canvas,kind){if(!renderer)return;const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;renderer.sprite(c,['dagger','sword','spear'].indexOf(kind),canvas.width/2,canvas.height-7,kind==='spear'?68:kind==='sword'?58:45,{weapon:true});}
 function weaponDetail(index){const w=game.weapons[index];$('weapon-detail').innerHTML=`<strong>${esc(w.name)}</strong><small>${w.min}–${w.max} damage · ${w.reach} reach · ${w.interval.toFixed(2)}s</small>`;}
+let weaponSignature='';
 function renderWeapons(){
+  const rack=$('weapons'),scroll=rack.scrollLeft,focused=rack.contains(document.activeElement)?document.activeElement.dataset.index:null;
   const w=game.weapon;$('weapons').innerHTML=game.weapons.map((a,i)=>`<button class="weapon-row" data-index="${i}" aria-label="${esc(a.name)} · ${a.min}–${a.max} damage · ${a.reach} reach" aria-pressed="${game.equipped===i}"><canvas class="weapon-art" width="72" height="84" aria-hidden="true"></canvas></button>`).join('');
   for(const b of $('weapons').children)paintWeapon(b.firstElementChild,game.weapons[Number(b.dataset.index)].kind);
   paintWeapon($('pack').querySelector('canvas'),w.kind);weaponDetail(game.equipped);
   $('weapon-name').textContent=w.name;$('weapon-stats').textContent=`${w.min}–${w.max} damage · ${w.reach} reach`;
+  weaponSignature=JSON.stringify(game.weapons);rack.scrollLeft=scroll;
+  if(focused!==null)rack.querySelector(`[data-index="${focused}"]`)?.focus({preventScroll:true});
 }
 function pause(reason='pause'){
   if(!started||welcome.open||menu.open)return;
@@ -66,6 +82,7 @@ function updateHud(){
   $('special').dataset.hint=p.armed?'Charged · next swing · tap to cancel':p.charge>0?'Charged Strike · recharging':'Charged Strike · next swing, 3× damage · Space / right-click';
   $('potion').dataset.hint=$('potion').getAttribute('aria-label');
   if($('pack').dataset.kind!==w.kind){paintWeapon($('pack').querySelector('canvas'),w.kind);$('pack').dataset.kind=w.kind;}
+  if(packOpen&&weaponSignature!==JSON.stringify(game.weapons))renderWeapons();
 }
 let touch=null,holding=false,lastCommand=0;
 let hintTimer=0,suppressClickUntil=0,lastTouch=0;
@@ -88,7 +105,12 @@ document.addEventListener('click',e=>{if(performance.now()<suppressClickUntil&&e
 async function toggleFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{notice('Fullscreen is unavailable in this browser.');}}
 $('fullscreen').disabled=!document.fullscreenEnabled;$('fullscreen').onclick=toggleFullscreen;
 document.addEventListener('fullscreenchange',()=>{for(const id of ['fullscreen','menu-fullscreen']){const b=$(id);if(b){b.innerHTML=icon(document.fullscreenElement?'shrink':'fullscreen');b.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');b.setAttribute('aria-pressed',String(!!document.fullscreenElement));}}});
-const active=()=>started&&!paused&&!packOpen&&!welcome.open&&!menu.open;
+const active=()=>started&&!paused&&!welcome.open&&!menu.open;
+// Dismiss without swallowing the same tap/click that moves, attacks or uses a
+// control outside the rack. In-rack touch gestures remain native horizontal pan.
+document.addEventListener('pointerdown',e=>{
+  if(packOpen&&!e.target.closest('.weapon-anchor'))setPack(false,{focus:false});
+},true);
 function command(e){const p=renderer.toWorld(e.clientX,e.clientY);game.command(p.x,p.y);}
 const canvas=$('world');
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -113,6 +135,11 @@ window.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase();
   if(key==='escape'){e.preventDefault();if(packOpen)setPack(false);else if(menu.open)$('resume')?.click();else if(started)pause();return;}
   if(!active())return;
+  if(packOpen&&e.target.closest?.('#weapons')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault();const buttons=[...$('weapons').children],current=buttons.indexOf(document.activeElement);
+    const index=e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,current+(e.key==='ArrowRight'?1:-1)));
+    buttons[index].focus({preventScroll:true});buttons[index].scrollIntoView({block:'nearest',inline:'center'});return;
+  }
   // Space activates a focused control; on the playfield it queues the next strike.
   if(key===' '&&e.target.closest?.('button,a,summary'))return;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key))e.preventDefault();
@@ -125,7 +152,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput
 window.addEventListener('pagehide',save);
 menu.addEventListener('cancel',e=>{e.preventDefault();$('resume')?.click();});welcome.addEventListener('cancel',e=>e.preventDefault());
 $('special').onclick=()=>{if(active())game.arm();};$('potion').onclick=()=>{if(active())game.drink();};$('pack').onclick=()=>{if(started&&!paused)setPack(!packOpen);};$('close-pack').onclick=()=>setPack(false);$('pause').onclick=()=>pause();
-$('weapons').onclick=e=>{const b=e.target.closest('[data-index]');if(b){game.equip(Number(b.dataset.index));renderWeapons();$('weapons').querySelector(`[data-index="${game.equipped}"]`).focus();save();}};
+let rackGesture=null,rackSwiped=false;
+$('weapons').addEventListener('pointerdown',e=>{rackGesture={id:e.pointerId,x:e.clientX,y:e.clientY};rackSwiped=false;});
+$('weapons').addEventListener('pointermove',e=>{
+  if(rackGesture?.id===e.pointerId&&Math.hypot(e.clientX-rackGesture.x,e.clientY-rackGesture.y)>10){rackSwiped=true;hideHint();}
+});
+$('weapons').addEventListener('pointercancel',()=>{rackSwiped=true;rackGesture=null;});
+$('weapons').addEventListener('pointerup',()=>{rackGesture=null;});
+$('weapons').onclick=e=>{
+  if(rackSwiped&&e.detail!==0){e.preventDefault();return;}
+  const b=e.target.closest('[data-index]');
+  if(b){game.equip(Number(b.dataset.index));renderWeapons();setPack(false,{focus:false});save();canvas.focus({preventScroll:true});}
+};
 for(const type of ['pointerover','focusin'])$('weapons').addEventListener(type,e=>{const b=e.target.closest('[data-index]');if(b)weaponDetail(Number(b.dataset.index));});
 $('weapons').addEventListener('pointerleave',()=>weaponDetail(game.equipped));
 function toggleMap(){const open=$('minimap').hidden;$('minimap').hidden=!open;$('map-toggle').setAttribute('aria-expanded',String(open));$('map-toggle').setAttribute('aria-label',open?'Hide cave map':'Show cave map');}
@@ -137,7 +175,7 @@ try {
   vialStyle.width=`${vial.w/vial.h*30}px`;
   vialStyle.backgroundSize=`${art.atlas.width/vial.w*100}% ${art.atlas.height/vial.h*100}%`;
   vialStyle.backgroundPosition=`${vial.x/(art.atlas.width-vial.w)*100}% ${vial.y/(art.atlas.height-vial.h)*100}%`;
-  renderer=new Renderer(canvas,art,game);window.addEventListener('resize',()=>{renderer.resize();clearInput();});renderWeapons();updateHud();welcome.showModal();
+  renderer=new Renderer(canvas,art,game);window.addEventListener('resize',()=>{renderer.resize();clearInput();if(packOpen)positionPack();});renderWeapons();updateHud();welcome.showModal();
   if(import.meta.env.DEV)window.fallhacker={get game(){return game;},get renderer(){return renderer;},get paused(){return !active();},save,command:(x,y)=>game.command(x,y)};
   let last=performance.now(),mapTime=0;
   function frame(now){

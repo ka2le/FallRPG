@@ -1,0 +1,32 @@
+{
+  "mode": "built-in image_gen",
+  "asset": "../public/assets/survivor-walk-cycle.png",
+  "reference": "../public/assets/survivor-sword-actions.png",
+  "prompt": "Use case: stylized-concept. Asset type: production transparent pixel-art 4-frame WALK animation in eight directions, same survivor and sword as reference. The previous reference repeats the SAME foot in front: REPLACE its footwork with actual alternation. Atlas format: STRICT 4 COLUMNS x 8 ROWS of equal SQUARE cells, portrait 1024x2048. Exactly 32 figures, genuine alpha, no labels/grid/shadows/floor. Each ROW is one facing direction; each COLUMN is a successive moment of the SAME human walking. Fixed 3/4 overhead camera, dark ragged sleeveless tunic and trousers, rope belt, shaggy black hair, pale muscular arms and wrapped brown boots. Same small silver sword firmly gripped in RIGHT hand; quiet stable upper body and sword close to hip. ROWS top to bottom: EAST, SOUTHEAST, SOUTH toward viewer, SOUTHWEST, WEST, NORTHWEST, NORTH away from viewer, NORTHEAST. FOUR COLUMNS left to right: (1) anatomical LEFT FOOT reaches ahead; anatomical RIGHT FOOT pushes behind; (2) RIGHT KNEE lifts and passes standing LEFT LEG; (3) anatomical RIGHT FOOT reaches ahead; anatomical LEFT FOOT pushes behind; (4) LEFT KNEE lifts and passes standing RIGHT LEG. Column3 is NOT a crouched variant of column1: THE TWO SPECIFIC LEGS EXCHANGE PLACES. Track limb identity continuously from hip to knee to boot. Make legs visually distinguishable: left leg has a lighter tan ankle wrap; right leg has dark brown ankle wrap, subtle natural cloth colors matching the character. The light ankle wrap is forward in column1 and behind in column3; dark ankle wrap behind in column1 and forward in column3. For SOUTH/front row3, column1 LIGHT LEFT BOOT at viewer-RIGHT reaches down/front and DARK RIGHT BOOT at viewer-LEFT recedes; column3 DARK RIGHT BOOT at viewer-LEFT reaches down/front and LIGHT LEFT BOOT viewer-RIGHT recedes. Reverse visible right/left for NORTH/back. For EAST/right-facing row1: column1 FAR/light left leg reaches screen-right with NEAR/dark right leg swept screen-left; column3 NEAR/dark right leg reaches screen-right visibly overlapping far thigh, FAR/light left leg sweeps screen-left. For WEST/left-facing row5: column1 FAR/light left leg reaches screen-left, NEAR/dark right leg behind screen-right; column3 NEAR/dark right leg reaches screen-left and FAR/light left leg trails screen-right. This near/far leg occlusion exchange is critical: do not copy identical foreground leg in both contacts. Passing columns2 and4 must also swap which knee lifts. Body size and head/torso position IDENTICAL across all cells; body about 58% cell height, pelvis at x50%, boot ground line82%, generous padding. Only the stepping legs and subtle arm counter-swing move. No mirror-flipping the character, no sword hand switching, no detached items, no attacks, no same-foot shuffling.",
+  "layout": {
+    "columns": 4,
+    "rows": 8,
+    "sourceSize": [
+      887,
+      1774
+    ],
+    "rowsDirections": [
+      "east",
+      "southeast",
+      "south",
+      "southwest",
+      "west",
+      "northwest",
+      "north",
+      "northeast"
+    ],
+    "columnsMeaning": [
+      "left leg contact, right leg behind",
+      "right knee passes planted left leg",
+      "right leg contact, left leg behind",
+      "left knee passes planted right leg"
+    ],
+    "registration": "Constant scale with measured head/torso anchors for all 32 cells. The top inset excludes stray boot pixels from the preceding row; the extended bottom retains toes crossing the nominal cell boundary. See SURVIVOR_WALK_SHEET in src/survivor-animation.js.",
+    "runtime": "Four phases advance every 18 world pixels (72 per stride). True left/right contact alternation, passing steps, stable upper body, fixed right-hand sword grip. Ready and all attack poses remain on survivor-sword-actions.png; its two legacy shuffle frames are not used."
+  }
+}

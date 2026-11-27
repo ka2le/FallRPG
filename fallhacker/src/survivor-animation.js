@@ -6,15 +6,17 @@ export const SURVIVOR_SHEET = {
   // by view and the planted soles by action without rescaling individual frames.
   anchorsX:[110,111,105,99,91,85,77,70].map(x=>x/181),
   solesY:[178,175,167,156,143,134].map(y=>y/181),
-  // A lifted boot is not a new ground baseline. Keep the head/torso registered
-  // through the walk instead of dragging the entire body down to its lowest toe.
-  walkAnchorsY:[
-    [174,175,175,174,174,175,175,175],
-    [173,174,174,174,173,174,174,174],
-  ].map(row=>row.map(y=>y/181)),
 };
 
-const VIEW_ANGLE=Math.PI/4,TURN_MARGIN=Math.PI/30,STEP_DISTANCE=28,STOP_GRACE=.07;
+// Dedicated gait: each direction has left contact, right passing, right contact,
+// left passing. The old action sheet's two walk drawings repeat the leading leg.
+export const SURVIVOR_WALK_SHEET={
+  columns:4,rows:8,height:60,sourceCell:221.75,insetTop:16,extendBottom:10,
+  headTop:[[41,42,41,42],[42,41,42,41],[41,41,41,43],[45,45,45,45],[44,44,44,44],[46,45,46,46],[44,43,43,42],[43,43,42,42]],
+  headX:[[127.96,128.04,127.44,128.6],[126.99,126.47,126.39,126.82],[113.5,111.76,111.23,112.46],[110.7,108.45,109.7,108.94],[99.34,99.1,98.48,99.73],[101.63,101.78,99.56,102.31],[113.19,110.76,111.77,113.31],[129.71,126.34,127.7,129.97]],
+};
+const IDLE_HEAD_TOP=[65,65,65,67,67,66,66,66],IDLE_HEAD_X=[118.7,115.6,104.8,95.2,83.2,77.8,72.9,76.2];
+const VIEW_ANGLE=Math.PI/4,TURN_MARGIN=Math.PI/30,PHASE_DISTANCE=18,STOP_GRACE=.07;
 const view=angle=>((Math.round(angle/VIEW_ANGLE)%8)+8)%8;
 const angleDistance=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 
@@ -38,9 +40,17 @@ export class SurvivorAnimation {
     // Overlap adjacent facing sectors slightly, so small waypoint/joystick
     // changes around a diagonal boundary do not flip the drawing back and forth.
     if(swing||angleDistance(angle,this.column*VIEW_ANGLE)>VIEW_ANGLE/2+TURN_MARGIN)this.column=view(angle);
-    const row=swing?(progress<.14?3:progress<.52?4:progress<.86?5:0):walking?1+Math.floor(this.distance/STEP_DISTANCE)%2:0;
+    const row=swing?(progress<.14?3:progress<.52?4:progress<.86?5:0):0;
+    const walkPhase=!swing&&walking?Math.floor(this.distance/PHASE_DISTANCE)%4:null;
     const column=this.column;
-    const anchorY=!swing&&row>0?SURVIVOR_SHEET.walkAnchorsY[row-1][column]:SURVIVOR_SHEET.solesY[row];
-    return {column,row,progress,anchorY};
+    let anchorX=SURVIVOR_SHEET.anchorsX[column],anchorY=SURVIVOR_SHEET.solesY[row];
+    if(walkPhase!==null){
+      const walk=SURVIVOR_WALK_SHEET,ratio=SURVIVOR_SHEET.height/walk.height;
+      // Register the quiet head/torso to the ready view, allowing the two actual
+      // legs to exchange ground contact without moving or resizing the body.
+      anchorY=walk.headTop[column][walkPhase]/walk.sourceCell+(SURVIVOR_SHEET.solesY[0]-IDLE_HEAD_TOP[column]/181)*ratio;
+      anchorX=walk.headX[column][walkPhase]/walk.sourceCell-(IDLE_HEAD_X[column]/181-anchorX)*ratio;
+    }
+    return {column,row,walkPhase,progress,anchorX,anchorY};
   }
 }

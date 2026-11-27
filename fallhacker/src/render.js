@@ -1,10 +1,10 @@
 import { TILE,COLS,ROWS,EXIT,floorAt } from './world.js';
 import { MONSTERS } from './game.js';
-import { SurvivorAnimation,SURVIVOR_SHEET } from './survivor-animation.js';
+import { SurvivorAnimation,SURVIVOR_SHEET,SURVIVOR_WALK_SHEET } from './survivor-animation.js';
 const noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
 export async function loadArt() {
   const load=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error(`Could not load ${src}`));i.src=src;});
-  const [atlas,floor,spider,survivor]=await Promise.all([load(`${import.meta.env.BASE_URL}assets/cave-atlas.png`),load(`${import.meta.env.BASE_URL}assets/cave-floor.png`),load(`${import.meta.env.BASE_URL}assets/spindler-turn-walk.png`),load(`${import.meta.env.BASE_URL}assets/survivor-sword-actions.png`)]);
+  const [atlas,floor,spider,survivor,survivorWalk]=await Promise.all([load(`${import.meta.env.BASE_URL}assets/cave-atlas.png`),load(`${import.meta.env.BASE_URL}assets/cave-floor.png`),load(`${import.meta.env.BASE_URL}assets/spindler-turn-walk.png`),load(`${import.meta.env.BASE_URL}assets/survivor-sword-actions.png`),load(`${import.meta.env.BASE_URL}assets/survivor-walk-cycle.png`)]);
   const c=document.createElement('canvas');c.width=atlas.width;c.height=atlas.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(atlas,0,0);const data=ctx.getImageData(0,0,c.width,c.height).data;
   const trim=(x,y,w,h)=>{
     let x1=x+w,y1=y+h,x2=x,y2=y;
@@ -14,7 +14,7 @@ export async function loadArt() {
   const cells=Array.from({length:16},(_,i)=>trim(Math.round((i%4)*atlas.width/4),Math.round(Math.floor(i/4)*atlas.height/4),Math.floor(atlas.width/4),Math.floor(atlas.height/4)));
   const cell=atlas.width/4,row=atlas.height*3/4;
   const weapons=[trim(cell*2,row,cell*.34,atlas.height/4),trim(cell*2.34,row,cell*.32,atlas.height/4),trim(cell*2.66,row,cell*.34,atlas.height/4)];
-  return {atlas,floor,cells,weapons,spider,survivor};
+  return {atlas,floor,cells,weapons,spider,survivor,survivorWalk};
 }
 export class Renderer {
   constructor(canvas,art,game) {
@@ -79,18 +79,27 @@ export class Renderer {
     c.drawImage(sheet,dir*sw,gait*sh,sw,sh,m.x-width/2,m.y+17-height,width,height);c.restore();
   }
   survivor(c,game){
-    const p=game.player,swing=game.swing,{column,row,progress,anchorY}=this.survivorAnimation.sample(game);
+    const p=game.player,swing=game.swing,{column,row,walkPhase,progress,anchorX,anchorY}=this.survivorAnimation.sample(game);
     if(swing&&progress>=.14&&progress<.72){
       const f=(progress-.14)/.58,reach=swing.charged?Math.min(swing.reach,90):36;
       c.save();c.translate(p.x,p.y-16);c.rotate(swing.angle);c.scale(1,.65);
       c.globalAlpha=Math.sin(f*Math.PI)*.65;c.strokeStyle=swing.charged?'#f8dfac':'#d0eee4';c.lineWidth=swing.charged?3:2;
       c.beginPath();c.arc(0,0,reach,-.9+f*.6,.15+f*.8);c.stroke();c.restore();
     }
-    const sheet=this.art.survivor,layout=SURVIVOR_SHEET,sw=sheet.width/layout.columns,sh=sheet.height/layout.rows;
-    const height=layout.height,width=height*sw/sh;
     c.save();if(p.flash>0)c.filter='brightness(2)';else if(swing?.charged)c.filter='brightness(1.3)';
     // A whole authored cell keeps body, elbow, fingers and blade together.
-    c.drawImage(sheet,column*sw,row*sh,sw,sh,Math.round(p.x-layout.anchorsX[column]*width),Math.round(p.y+5-anchorY*height),width,height);c.restore();
+    if(walkPhase!==null){
+      const sheet=this.art.survivorWalk,layout=SURVIVOR_WALK_SHEET,cell=sheet.width/layout.columns,scale=layout.height/cell;
+      const sx=Math.round(walkPhase*cell),sy=Math.round(column*sheet.height/layout.rows),width=Math.round((walkPhase+1)*cell)-sx;
+      // Keep a fixed scale and registration. Isolate the clear gap above each
+      // head, allowing the few boot pixels below the nominal row to stay intact.
+      const top=layout.insetTop/layout.sourceCell*cell,bottom=layout.extendBottom/layout.sourceCell*cell,sourceHeight=cell+bottom-top;
+      c.drawImage(sheet,sx,sy+top,width,sourceHeight,Math.round(p.x-anchorX*layout.height),Math.round(p.y+5-anchorY*layout.height+top*scale),width*scale,sourceHeight*scale);
+    }else{
+      const sheet=this.art.survivor,layout=SURVIVOR_SHEET,sw=sheet.width/layout.columns,sh=sheet.height/layout.rows,height=layout.height,width=height*sw/sh;
+      c.drawImage(sheet,column*sw,row*sh,sw,sh,Math.round(p.x-anchorX*width),Math.round(p.y+5-anchorY*height),width,height);
+    }
+    c.restore();
   }
   draw(game,dt) {
     const c=this.ctx,p=game.player,w=this.width,h=this.height;

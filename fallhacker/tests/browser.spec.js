@@ -23,7 +23,7 @@ test('right-click arms without moving, targeted pursuit and charged swing happen
 test('potion button heals gradually, weapons equip directly, and progress reloads',async({page})=>{
   await enter(page);await page.evaluate(()=>{const g=fallhacker.game;g.player.hp=30;g.weapons.push({kind:'spear',name:'Cave spear',min:10,max:14,reach:82,interval:1.1});g.player.gold=23;});
   await page.locator('#potion').click();await expect.poll(()=>page.evaluate(()=>fallhacker.game.player.hp)).toBeGreaterThan(75);
-  await page.locator('#pack').click();await page.getByRole('button',{name:/Cave spear/}).click();await expect(page.locator('#weapon-name')).toHaveText('Cave spear');await page.locator('#close-pack').click();await page.evaluate(()=>fallhacker.save());await page.reload();await page.getByRole('button',{name:'Enter the cave'}).click();await expect(page.locator('#weapon-name')).toHaveText('Cave spear');await expect(page.locator('#gold')).toHaveText('23');
+  await page.locator('#pack').click();await page.getByRole('button',{name:/Cave spear/}).click();await expect(page.locator('#weapon-name')).toHaveText('Cave spear');await expect(page.locator('#pack-panel')).toBeHidden();await page.evaluate(()=>fallhacker.save());await page.reload();await page.getByRole('button',{name:'Enter the cave'}).click();await expect(page.locator('#weapon-name')).toHaveText('Cave spear');await expect(page.locator('#gold')).toHaveText('23');
 });
 test('touch portrait: drag movement, ability tap, potion, map and pack fit the screen',async({browser})=>{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const page=await context.newPage();await enter(page);
@@ -46,7 +46,7 @@ test('pause uses short actions and icon tools; weapon choices are sprites beside
   await page.keyboard.press('Escape');await expect(page.locator('#restart')).toHaveText('Start');await expect(page.locator('#audio')).toHaveText('');await expect(page.locator('#menu-fullscreen')).toHaveText('');await expect(page.locator('#menu h2')).toHaveCount(0);
   await page.locator('#audio').click();await expect(page.locator('#audio')).toHaveAttribute('aria-label','Enable sound');await page.locator('#help').click();await expect(page.locator('#help-copy')).toBeVisible();await page.screenshot({path:'artifacts/pause-clean.png'});await page.locator('#resume').click();
   await page.evaluate(()=>{fallhacker.game.weapons.push({kind:'sword',name:'Short sword',min:10,max:14,reach:56,interval:.94},{kind:'spear',name:'Cave spear',min:9,max:14,reach:82,interval:1.1});});
-  await page.locator('#pack').click();await expect(page.locator('#weapons canvas')).toHaveCount(3);await expect(page.locator('#pack-panel h2')).toHaveCount(0);await page.getByRole('button',{name:/Cave spear ·/}).click();await expect(page.locator('#weapon-detail')).toContainText('82 reach');await page.getByRole('button',{name:/Short sword ·/}).click();await expect(page.locator('#weapon-name')).toHaveText('Short sword');await page.screenshot({path:'artifacts/weapon-rack.png'});
+  await page.locator('#pack').click();await expect(page.locator('#weapons canvas')).toHaveCount(3);await expect(page.locator('#pack-panel h2')).toHaveCount(0);await page.getByRole('button',{name:/Cave spear ·/}).hover();await expect(page.locator('#weapon-detail')).toContainText('82 reach');await page.screenshot({path:'artifacts/weapon-rack.png'});await page.getByRole('button',{name:/Cave spear ·/}).click();await expect(page.locator('#pack-panel')).toBeHidden();await page.locator('#pack').click();await page.getByRole('button',{name:/Short sword ·/}).click();await expect(page.locator('#weapon-name')).toHaveText('Short sword');await expect(page.locator('#pack-panel')).toBeHidden();
 });
 test('touch hold explains an action without arming it, and tapping still arms normally',async({browser})=>{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage();await enter(page);
@@ -97,10 +97,10 @@ test('walking holds a steady body height and cadence through rendered movement',
   await page.keyboard.down('d');await page.waitForTimeout(700);await page.keyboard.up('d');
   const playback=await page.evaluate(()=>{
     const frames=walkFrames.filter(f=>f.moving&&f.x>58*32+8);
-    return {rows:frames.map(f=>f.row),columns:[...new Set(frames.map(f=>f.column))],changes:frames.filter((f,i)=>i&&f.row!==frames[i-1].row).length};
+    return {phases:frames.map(f=>f.walkPhase),columns:[...new Set(frames.map(f=>f.column))],changes:frames.filter((f,i)=>i&&f.walkPhase!==frames[i-1].walkPhase).length};
   });
-  expect(playback.rows.length).toBeGreaterThan(5);expect(playback.rows.every(row=>row===1||row===2)).toBe(true);
-  expect(playback.columns).toEqual([0]);expect(playback.changes).toBeGreaterThanOrEqual(2);expect(playback.changes).toBeLessThanOrEqual(4);
+  expect(playback.phases.length).toBeGreaterThan(5);expect(playback.phases.every(phase=>phase!==null&&phase>=0&&phase<=3)).toBe(true);
+  expect(new Set(playback.phases).size).toBe(4);expect(playback.columns).toEqual([0]);expect(playback.changes).toBeGreaterThanOrEqual(3);expect(playback.changes).toBeLessThanOrEqual(7);
   await page.waitForTimeout(100);
   expect(await page.evaluate(()=>walkFrames.at(-1).row)).toBe(0);
   const registration=await page.evaluate(async()=>{
@@ -111,7 +111,7 @@ test('walking holds a steady body height and cadence through rendered movement',
       for(let direction=0;direction<8;direction++){
         r.survivorAnimation=new SurvivorAnimation();
         const game={time:0,player:{x:80,y:120,face:direction*Math.PI/4},swing:null},tops=[];
-        for(const travel of [0,5,24]){
+        for(const travel of [0,1,18,18,18]){
           game.time+=.02;game.player.x+=travel;ctx.clearRect(0,0,160,160);r.survivor(ctx,game);
           const data=ctx.getImageData(0,0,160,160).data;
           let top=160;for(let y=0;y<160;y++)for(let x=0;x<160;x++)if(data[(y*160+x)*4+3]>128)top=Math.min(top,y);
@@ -124,4 +124,57 @@ test('walking holds a steady body height and cadence through rendered movement',
   });
   for(const tops of registration)expect(Math.max(...tops)-Math.min(...tops)).toBeLessThanOrEqual(1);
   await page.screenshot({path:'artifacts/walking-stable.png'});
+});
+test('weapon rack stays live, equips and closes by keyboard, and lets outside actions through',async({page})=>{
+  await enter(page);await page.evaluate(()=>{
+    const g=fallhacker.game;g.monsters=[];g.loot=[];Object.assign(g.player,{x:58*32,y:23*32});
+    g.weapons.push({...g.weapon,kind:'sword',name:'Short sword',reach:56});
+    const command=g.command.bind(g);window.worldCommands=0;g.command=(...args)=>{worldCommands++;return command(...args);};
+  });
+  await page.keyboard.down('d');await page.keyboard.press('i');await expect(page.locator('#pack-panel')).toBeVisible();
+  const before=await page.evaluate(()=>({x:fallhacker.game.player.x,time:fallhacker.game.time}));
+  await page.waitForTimeout(250);await page.keyboard.up('d');
+  expect(await page.evaluate(()=>fallhacker.game.player.x)).toBeGreaterThan(before.x+20);
+  expect(await page.evaluate(()=>fallhacker.game.time)).toBeGreaterThan(before.time+.15);
+  expect(await page.evaluate(()=>fallhacker.paused)).toBe(false);
+  await page.keyboard.press('ArrowRight');await expect(page.getByRole('button',{name:/Short sword ·/})).toBeFocused();
+  await page.keyboard.press('Enter');await expect(page.locator('#pack-panel')).toBeHidden();await expect(page.locator('#weapon-name')).toHaveText('Short sword');
+  await page.locator('#pack').click();await page.locator('#map-toggle').click();await expect(page.locator('#pack-panel')).toBeHidden();await expect(page.locator('#minimap')).toBeVisible();
+  await page.locator('#pack').click();
+  const target=await page.evaluate(()=>{const p=fallhacker.game.player;return fallhacker.renderer.toScreen(p.x-70,p.y);});
+  await page.mouse.click(target.x,target.y);await expect(page.locator('#pack-panel')).toBeHidden();
+  expect(await page.evaluate(()=>worldCommands)).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>fallhacker.game.player.x)).toBeLessThan(before.x);
+  await page.locator('#pack').click();await page.evaluate(async()=>{
+    const {spawnMonster}=await import('/src/game.js'),g=fallhacker.game;g.path=[];g.target=null;g.player.attack=.25;
+    g.monsters=[spawnMonster('slug',g.player.x+35,g.player.y,999)];
+  });
+  await expect.poll(()=>page.evaluate(()=>fallhacker.game.monsters[0].hp)).toBeLessThan(28);
+  await expect(page.locator('#pack-panel')).toBeVisible();
+});
+test('phone weapon rack swipes without equipping, selects with one tap and closes on outside taps',async({browser})=>{
+  for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+    const context=await browser.newContext({viewport,isMobile:true,hasTouch:true}),page=await context.newPage();await enter(page);
+    await page.evaluate(()=>{
+      const g=fallhacker.game;g.monsters=[];g.loot=[];g.player.hp=50;
+      g.weapons.push({...g.weapon,name:'Dagger'}, {...g.weapon,kind:'sword',name:'Short sword'}, {...g.weapon,kind:'spear',name:'Cave spear',reach:82});
+      const command=g.command.bind(g);window.worldCommands=0;g.command=(...args)=>{worldCommands++;return command(...args);};
+    });
+    await page.locator('#pack').tap();await expect(page.locator('#pack-panel')).toBeVisible();
+    const panel=await page.locator('#pack-panel').boundingBox();expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.x+panel.width).toBeLessThanOrEqual(viewport.width);expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(await page.locator('#weapons').evaluate(r=>r.scrollWidth>r.clientWidth)).toBe(true);
+    const rack=await page.locator('#weapons').boundingBox(),session=await context.newCDPSession(page),x=rack.x+rack.width-15,y=rack.y+rack.height/2;
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for(let step=1;step<=6;step++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-step*15,y}]});await page.waitForTimeout(20);}
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(()=>page.locator('#weapons').evaluate(r=>r.scrollLeft)).toBeGreaterThan(5);
+    expect(await page.evaluate(()=>fallhacker.game.equipped)).toBe(0);expect(await page.evaluate(()=>worldCommands)).toBe(0);
+    await expect(page.locator('#pack-panel')).toBeVisible();expect(await page.evaluate(()=>fallhacker.paused)).toBe(false);
+    await page.screenshot({path:`artifacts/weapon-rack-swipe-${viewport.width}.png`});
+    await page.getByRole('button',{name:/Cave spear ·/}).tap();await expect(page.locator('#pack-panel')).toBeHidden();await expect(page.locator('#weapon-name')).toHaveText('Cave spear');
+    expect(await page.evaluate(()=>worldCommands)).toBe(0);
+    await page.locator('#pack').tap();await page.locator('#potion').tap();await expect(page.locator('#pack-panel')).toBeHidden();
+    await expect.poll(()=>page.evaluate(()=>fallhacker.game.player.hp)).toBeGreaterThan(50);
+    await context.close();
+  }
 });
