@@ -81,7 +81,9 @@ jobs:
         run: npx playwright install --with-deps chromium --only-shell
         working-directory: hollow-pixel
       - name: Check FallHacker desktop and touch interactions
-        run: npm run test:browser
+        # Each game's lockfile may select a different Playwright browser revision.
+        # Install from FallHacker too instead of relying on the pixel game's copy.
+        run: npx playwright install --with-deps chromium --only-shell && npm run test:browser
         working-directory: fallhacker
       - name: Check picker and game URLs under the Pages subpath
         run: node scripts/check-site.mjs
