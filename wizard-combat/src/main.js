@@ -134,10 +134,10 @@ function consumeEvents(){
     if(ev.type==='level')notice(`Level ${game.level} · +1 ✧ · Tab to learn`);
     if(ev.type==='learn')notice(`${SPELLS[ACTIONS[ev.action]].name} learned`);
     if(ev.type==='locked')notice(`${SPELLS[ACTIONS[ev.action]].name} · learn in the codex [Tab]`);
-    if(ev.type==='loot')notice(`${ITEMS[ev.item].name} · I to equip`);
     if(ev.type==='quest')notice(`${ev.name} · complete`);
     if(ev.type==='empty'){$('.vital.mana').classList.remove('empty');void $('.vital.mana').offsetWidth;$('.vital.mana').classList.add('empty');tone(90,.06,'triangle',.015);}
   }
+  const loot=events.filter(ev=>ev.type==='loot');if(loot.length)notice(`${loot.map(ev=>ITEMS[ev.item].name).join(' + ')} · I to equip`);
 }
 // Floating combat numbers, projected onto the enemy and drifting up.
 const floaters=[];let tickTimer=0;
@@ -197,7 +197,7 @@ function updateUI(dt){
   $('#beam-indicator').classList.toggle('latched',game.beam.target!==null);
   $('#stat-kills').textContent=game.kills;$('#stat-deaths').textContent=game.deaths;$('#stat-level').textContent=game.level;
   $('#notice').style.opacity=performance.now()<noticeUntil?'1':'0';$('#death').hidden=performance.now()>=deathUntil;
-  $('#ward-indicator').hidden=p.ward<=0;$('#ward-indicator>span').innerHTML=Array.from({length:SHIELD.charges},(_,i)=>`<i class="${i<p.wardHits?'charged':''}"></i>`).join('');$('#ward-indicator .ward-time i').style.transform=`scaleX(${p.ward/SHIELD.duration})`;
+  $('#ward-indicator').hidden=p.ward<=0;$('#ward-indicator>span').innerHTML=Array.from({length:p.wardMax||SHIELD.charges},(_,i)=>`<i class="${i<p.wardHits?'charged':''}"></i>`).join('');$('#ward-indicator .ward-time i').style.transform=`scaleX(${p.ward/SHIELD.duration})`;
 }
 let worldDt=0,menuFrame=0,previous=performance.now(),perfTime=0,perfFrames=0,frameMs=16,saveTime=0;
 function frame(now){

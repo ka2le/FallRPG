@@ -85,16 +85,17 @@ export class Combat extends Journey{
     if(this.beam.time>0&&['attack','bind'].includes(action))return false;
     const i=action==='attack'?this.attackMode:index,s=SPELLS[i],p=this.player;
     if(p.mana<s.cost){if(this.time-(this.emptyAt??-10)>.2){this.emit('empty');this.emptyAt=this.time;}return false;}
-    p.mana-=s.cost;if(s.cost)p.lastMana=this.time;this.cooldowns[index]=s.rate*(action==='attack'&&this.buffs.haste>0?1/1.2:1);
+    p.mana-=s.cost;if(s.cost)p.lastMana=this.time;this.cooldowns[index]=s.rate*(action==='attack'?(this.buffs.haste>0?1/1.2:1):1-Math.min(.35,this.gear.cooldown||0));
     if(action!=='recall')this.buffs.recall=0;
     this.emit('cast',{spell:i,from:{x:p.x,y:p.y,z:p.z}});
     if(action==='companion'){Object.assign(this.companion,{time:s.duration,attack:0,x:p.x+1.5,y:p.y-.7,z:p.z+1});return true;}
     if(['haste','renew'].includes(action)){this.buffs[action]=s.duration;return true;}
     if(action==='recall'){this.beam.time=0;this.buffs.recall=3;return true;}
-    if(action==='shield'){p.ward=SHIELD.duration;p.wardHits=SHIELD.charges;return true;}
+    if(action==='shield'){p.ward=SHIELD.duration;p.wardMax=p.wardHits=SHIELD.charges+(this.gear.ward||0);return true;}
     if(action==='blink'){
       let {x:dx,z:dz}=move;if(!dx&&!dz)dz=-1;const l=Math.hypot(dx,dz),wx=(dx*Math.cos(p.yaw)+dz*Math.sin(p.yaw))/l,wz=(-dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/l;
-      for(let n=0;n<38;n++){const level=moveBody(p,wx*s.range/38,wz*s.range/38,.42,p.y-EYE,EYE,p.grounded?.28:0);p.y=Math.max(p.y,level+EYE);}
+      const range=s.range+(this.gear.blink||0),steps=Math.ceil(range/.2);
+      for(let n=0;n<steps;n++){const level=moveBody(p,wx*range/steps,wz*range/steps,.42,p.y-EYE,EYE,p.grounded?.28:0);p.y=Math.max(p.y,level+EYE);}
       p.invuln=Math.max(p.invuln,.25);p.slow=0;this.emit('blink');return true;
     }
     if(action==='shockwave'){
@@ -290,10 +291,11 @@ export class Combat extends Journey{
     const p=this.player;
     for(const key of ['haste','renew'])this.buffs[key]=Math.max(0,this.buffs[key]-dt);
     if(this.buffs.renew>0)p.hp=Math.min(p.maxHp,p.hp+2*dt);
+    if(this.time-p.lastHit>6)p.hp=Math.min(p.maxHp,p.hp+(this.gear.recovery||0)*dt);
     if(this.buffs.recall>0){this.buffs.recall=Math.max(0,this.buffs.recall-dt);if(this.buffs.recall===0){Object.assign(p,{x:0,z:8,y:terrain(0,8)+1.7,yaw:0,pitch:0,vy:0,grounded:true,ward:0,invuln:2});this.projectiles=[];this.enemies.forEach(e=>e.aggro=false);this.emit('recall');}}
     const c=this.companion;
     if(c.time>0){c.time-=dt;c.attack-=dt;const desired={x:p.x+Math.cos(p.yaw)*1.8,y:p.y-.65,z:p.z-Math.sin(p.yaw)*1.8};for(const axis of ['x','y','z'])c[axis]+=(desired[axis]-c[axis])*(1-Math.exp(-5*dt));
-      if(c.attack<=0){const aimed=this.target(23),e=this.enemies.filter(e=>e.hp>0&&e.aggro&&distance(e,p)<23&&!blocked(c,e)).sort((a,b)=>(a===aimed?-100:distance(a,p))-(b===aimed?-100:distance(b,p)))[0];if(e){this.hurtEnemy(e,6*this.power(),'#a8e4d5',true);e.slow=Math.max(e.slow,1);this.emit('fox-shot',{from:{...c},at:{x:e.x,y:e.y,z:e.z}});}c.attack=.9;}}
+      if(c.attack<=0){const aimed=this.target(23),e=this.enemies.filter(e=>e.hp>0&&e.aggro&&distance(e,p)<23&&!blocked(c,e)).sort((a,b)=>(a===aimed?-100:distance(a,p))-(b===aimed?-100:distance(b,p)))[0];if(e){this.hurtEnemy(e,6*this.power()*(1+(this.gear.companion||0)),'#a8e4d5',true);e.slow=Math.max(e.slow,1);this.emit('fox-shot',{from:{...c},at:{x:e.x,y:e.y,z:e.z}});}c.attack=.9;}}
     this.exploreTimer-=dt;if(this.exploreTimer<=0){this.explore();this.exploreTimer=.5;}
   }
   travel(index){

@@ -177,6 +177,9 @@ dialog::backdrop{background:#0a141299;backdrop-filter:blur(5px)}
 .item-slot.filled:hover{filter:brightness(1.18);box-shadow:inset 0 0 0 1px currentColor,inset 0 0 22px color-mix(in srgb,currentColor 38%,transparent),0 0 12px color-mix(in srgb,currentColor 30%,transparent)}
 .item-slot.lifted{opacity:.25}
 .slot{position:absolute}.slot .ghost{display:block;width:100%;height:100%;padding:13px;color:#d9bf7f2e}.slot .ghost svg{width:100%;height:100%;display:block}
+.slot-label{position:absolute;left:50%;top:66px;transform:translateX(-50%);font:600 9px Inter,sans-serif;color:var(--dim);white-space:nowrap;pointer-events:none;letter-spacing:.5px}
+.bag-title{margin:0 0 5px;font:600 23px 'Cormorant Garamond',Georgia;color:var(--gold)}
+#gear-summary,.bag-help{font:11px/1.6 Inter,sans-serif;color:var(--dim);margin:0 0 12px}.bag-help{margin:12px 0 8px}.sprite-link{font:11px Inter,sans-serif;color:var(--gold);text-underline-offset:4px}
 .slot.drop-ok{box-shadow:inset 0 0 0 2px var(--gold),0 0 20px #d9bf7f66;animation:pulse 1s infinite}.slot.drop-ok.hot{transform:scale(1.08);animation:none}.slot.dim{opacity:.35}
 .bag{padding-top:6px}#pack-grid{display:grid;grid-template-columns:repeat(4,64px);gap:6px;padding:12px;width:max-content;background:linear-gradient(#0d1413cc,#0a0f0ecc);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #d9bf7f14;border-radius:6px}
 #pack-grid.drop-ok{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px var(--gold),0 0 22px #d9bf7f33}

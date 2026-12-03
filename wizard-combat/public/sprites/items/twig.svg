@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ia-tws" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7650"/><stop offset="1" stop-color="#4e3826"/></linearGradient><radialGradient id="ia-twt" cx="0.4" cy="0.4" r="0.6"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#ffb35c"/><stop offset="1" stop-color="#e1601d"/></radialGradient><filter id="ia-twg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs><circle cx="47" cy="17" r="11" fill="#ffb35c" opacity=".55" filter="url(#ia-twg)"/>
+   <path d="M10,58 L44,22 L48,26 L14,61 Q9,62 10,58 Z" fill="url(#ia-tws)" stroke="#1a130e" stroke-width="1.8" stroke-linejoin="round"/>
+   <path d="M12,57 L44,24" stroke="#fff" stroke-width="1" opacity=".3"/>
+
+   <path d="M30,38 Q24,34 22,28 Q28,30 31,35 Z" fill="#8cc35c" stroke="#1a130e" stroke-width="1.2"/><circle cx="36" cy="31" r="2" fill="#5a4030" stroke="#1a130e" stroke-width="1"/>
+   <path d="M44,24 Q47,15 52,12 Q50,20 47,26 Z" fill="#7c5c3e" stroke="#1a130e" stroke-width="1.4"/><circle cx="51" cy="13" r="4" fill="url(#ia-twt)"/><path d="M51,6 L51,9 M57,13 L54,13 M55,8 L53,10" stroke="#ffd28c" stroke-width="1.4" stroke-linecap="round"/></svg>

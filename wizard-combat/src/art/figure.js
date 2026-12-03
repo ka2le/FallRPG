@@ -10,6 +10,7 @@ const BOOTS={none:['#3b2f27','#1d1612','#3b2f27'],trailboots:['#9a6e46','#4c321f
 const WANDS={none:null,twig:['#9a7650','#4e3826','#ffb35c'],reedwand:['#b7d47a','#4f7a36','#c8ff9a'],emberwand:['#4a3a35','#1d1513','#ff9a3d'],glasswand:['#e2f6ff','#6a9fc4','#bdf0ff']};
 const FOCI={wardfocus:['#bfeeff','#3c86a8','#8fe0ff'],stonefocus:['#a9a59a','#4a4740','#ffbf5e'],tidefocus:['#8ff0ea','#1d5d7c','#4fe0e0']};
 const CHARMS={winterring:'#a9e6ff',moonring:'#e4dcff',springheart:'#9fd86a',winterheart:'#bdeeff'};
+const TINTS={leafcloak:'#88b753',duskcloak:'#66558e',starcloak:'#92d6ea',briargloves:'#74954b',cindergloves:'#bb5d35',icegloves:'#92cfde',seedbelt:'#839856',moonbelt:'#a99bd2',ironbelt:'#987b49',amberring:'#f6bb60',dewring:'#a9eeef',eclipsering:'#bb9fea',hourglass:'#e5c77b',blinkcompass:'#a9eeef',foxtotem:'#eeaa70',glowlantern:'#c4e387',wardlantern:'#ffe9a3',frostlantern:'#a9eeef'};
 
 let uid=0;
 export function paperdoll(eq={}){
@@ -38,9 +39,17 @@ export function paperdoll(eq={}){
   const wandSvg=w?`<g transform="rotate(28 186 246)"><path d="M182,288 L182,170 L190,170 L190,288 Z" fill="${w[0]}" stroke="${O}" stroke-width="2.4"/><path d="M184,286 L184,172" stroke="#fff" stroke-width="1" opacity=".3"/><circle cx="186" cy="164" r="12" fill="${w[2]}" opacity=".7" filter="url(#${u}-glow)"/><path d="M186,152 L193,164 L186,176 L179,164 Z" fill="${w[2]}" stroke="${O}" stroke-width="2"/></g>`:'';
   const focusSvg=f?`<circle cx="56" cy="214" r="22" fill="${f[2]}" opacity=".45" filter="url(#${u}-glow)"/><circle cx="56" cy="214" r="13" fill="url(#${u}-orb)" stroke="${O}" stroke-width="2.2"/><path d="M48,208 Q52,203 58,203" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`:'';
   const charmSvg=c?`<path d="M106,122 Q120,146 134,122" stroke="#c9b48a" stroke-width="1.6" fill="none"/><circle cx="120" cy="150" r="9" fill="${c}" opacity=".6" filter="url(#${u}-glow)"/><path d="M120,140 Q128,150 120,160 Q112,150 120,140 Z" fill="${c}" stroke="${O}" stroke-width="1.8"/>`:'';
+  const tint=slot=>TINTS[eq[slot]];
+  const cloak=tint('cloak')?`<path data-gear="cloak" d="M76 114Q120 94 164 114L208 374 158 400 120 380 82 400 32 374Z" fill="${tint('cloak')}" stroke="${O}" stroke-width="3"/><path d="M65 178L45 357M175 178L195 357" stroke="#fff" opacity=".2" fill="none" stroke-width="3"/>`:'';
+  const accessories=`${tint('gloves')?`<g data-gear="gloves" fill="${tint('gloves')}" stroke="${O}" stroke-width="2"><path d="M49 235L69 234 75 253 57 258Z"/><path d="M171 234L191 232 194 253 176 258Z"/></g>`:''}
+    ${tint('belt')?`<g data-gear="belt" fill="${tint('belt')}" stroke="${O}" stroke-width="2"><path d="M74 214Q120 227 166 214L168 228Q120 241 72 228Z"/><rect x="112" y="215" width="17" height="17" rx="3" fill="#ead197"/></g>`:''}
+    ${tint('ring')?`<circle data-gear="ring" cx="65" cy="248" r="4" fill="${tint('ring')}" stroke="#fff3bf" stroke-width="2"/>`:''}
+    ${tint('relic')?`<g data-gear="relic" stroke="${O}" stroke-width="1.8"><path d="M142 230V269" stroke="#cfb36c"/><path d="M142 253L153 268 142 283 131 268Z" fill="${tint('relic')}"/></g>`:''}
+    ${tint('lantern')?`<g data-gear="lantern" stroke="${O}" stroke-width="2"><path d="M171 238Q196 266 187 294" fill="none" stroke="#c7ae73"/><circle cx="187" cy="317" r="24" fill="${tint('lantern')}" opacity=".28" filter="url(#${u}-glow)"/><path d="M173 300L178 332H196L201 300Z" fill="#3a352a"/><path d="M179 305H195L192 327H182Z" fill="${tint('lantern')}"/><path d="M173 300L187 291 201 300ZM177 332H197V337H177Z" fill="#c7ae73"/></g>`:''}`;
   return `<svg viewBox="0 0 240 440" aria-hidden="true"><defs>${defs}</defs>
     <ellipse cx="120" cy="230" rx="118" ry="210" fill="url(#${u}-aura)"/>
     <ellipse cx="122" cy="420" rx="70" ry="10" fill="#000" opacity=".3"/>
+    ${cloak}
     <path d="M98,388 L96,416 Q96,422 102,422 L120,422 L120,388 Z M122,388 L122,422 L142,422 Q148,422 146,414 L144,388 Z" fill="url(#${u}-boot)" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M96,392 L120,392 M122,392 L146,392" stroke="${b[2]}" stroke-width="6"/>
     <path d="M78,116 Q120,104 162,116 L170,170 L196,376 Q120,392 44,376 L70,170 Z" fill="url(#${u}-robe)" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
@@ -54,7 +63,7 @@ export function paperdoll(eq={}){
     ${wandSvg}
     <ellipse cx="62" cy="246" rx="10" ry="9" fill="url(#${u}-skin)" stroke="${O}" stroke-width="2"/>
     <ellipse cx="182" cy="244" rx="10" ry="10" fill="url(#${u}-skin)" stroke="${O}" stroke-width="2"/>
-    ${focusSvg}${charmSvg}
+    ${focusSvg}${charmSvg}${accessories}
     <path d="M108,100 L108,116 L132,116 L132,100 Z" fill="#a87a58" stroke="${O}" stroke-width="2"/>
     ${head}${eq.head==='moonhood'?'':face}${crown}${eq.head==='moonhood'?face:''}
   </svg>`;

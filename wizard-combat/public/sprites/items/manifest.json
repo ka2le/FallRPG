@@ -1,0 +1,902 @@
+[
+  {
+    "id": "leafcloak",
+    "name": "Leafdrift cape",
+    "category": "Cloak",
+    "status": "In game",
+    "file": "leafcloak.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "duskcloak",
+    "name": "Duskwing shroud",
+    "category": "Cloak",
+    "status": "In game",
+    "file": "duskcloak.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "starcloak",
+    "name": "Aurora veil",
+    "category": "Cloak",
+    "status": "In game",
+    "file": "starcloak.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "briargloves",
+    "name": "Briarkeeper grips",
+    "category": "Hands",
+    "status": "In game",
+    "file": "briargloves.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "cindergloves",
+    "name": "Kilnhand mitts",
+    "category": "Hands",
+    "status": "In game",
+    "file": "cindergloves.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "icegloves",
+    "name": "Glacial signet gloves",
+    "category": "Hands",
+    "status": "In game",
+    "file": "icegloves.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "seedbelt",
+    "name": "Seedkeeper girdle",
+    "category": "Belt",
+    "status": "In game",
+    "file": "seedbelt.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "moonbelt",
+    "name": "Moonspool sash",
+    "category": "Belt",
+    "status": "In game",
+    "file": "moonbelt.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "ironbelt",
+    "name": "Oathroot buckle",
+    "category": "Belt",
+    "status": "In game",
+    "file": "ironbelt.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "amberring",
+    "name": "Amber spark band",
+    "category": "Ring",
+    "status": "In game",
+    "file": "amberring.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "dewring",
+    "name": "Dewcatcher loop",
+    "category": "Ring",
+    "status": "In game",
+    "file": "dewring.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "eclipsering",
+    "name": "Eclipse covenant",
+    "category": "Ring",
+    "status": "In game",
+    "file": "eclipsering.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "hourglass",
+    "name": "Pocket hourglass",
+    "category": "Relic",
+    "status": "In game",
+    "file": "hourglass.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "blinkcompass",
+    "name": "Elsewhere compass",
+    "category": "Relic",
+    "status": "In game",
+    "file": "blinkcompass.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "foxtotem",
+    "name": "Nine-tail keepsake",
+    "category": "Relic",
+    "status": "In game",
+    "file": "foxtotem.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "glowlantern",
+    "name": "Firefly refuge",
+    "category": "Lantern",
+    "status": "In game",
+    "file": "glowlantern.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "wardlantern",
+    "name": "Watchfire cage",
+    "category": "Lantern",
+    "status": "In game",
+    "file": "wardlantern.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "frostlantern",
+    "name": "Stillwinter beacon",
+    "category": "Lantern",
+    "status": "In game",
+    "file": "frostlantern.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "twig",
+    "name": "Hearth twig",
+    "category": "Wand",
+    "status": "In game",
+    "file": "twig.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "wraps",
+    "name": "Wayfarer wraps",
+    "category": "Robe",
+    "status": "In game",
+    "file": "wraps.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "reedwand",
+    "name": "Singing reed",
+    "category": "Wand",
+    "status": "In game",
+    "file": "reedwand.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "trailboots",
+    "name": "Briarstep boots",
+    "category": "Feet",
+    "status": "In game",
+    "file": "trailboots.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "wardfocus",
+    "name": "Watchstone lens",
+    "category": "Focus",
+    "status": "In game",
+    "file": "wardfocus.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "winterring",
+    "name": "Rime seed",
+    "category": "Charm",
+    "status": "In game",
+    "file": "winterring.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "mossrobe",
+    "name": "Mosswoven mantle",
+    "category": "Robe",
+    "status": "In game",
+    "file": "mossrobe.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "moonhood",
+    "name": "Mothsilk hood",
+    "category": "Head",
+    "status": "In game",
+    "file": "moonhood.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "stonefocus",
+    "name": "Sentinel fragment",
+    "category": "Focus",
+    "status": "In game",
+    "file": "stonefocus.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "emberwand",
+    "name": "Cinder reed",
+    "category": "Wand",
+    "status": "In game",
+    "file": "emberwand.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "snowboots",
+    "name": "Snowthread soles",
+    "category": "Feet",
+    "status": "In game",
+    "file": "snowboots.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "moonring",
+    "name": "Moonwell tear",
+    "category": "Charm",
+    "status": "In game",
+    "file": "moonring.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "thorncrown",
+    "name": "Crown of the brood",
+    "category": "Head",
+    "status": "In game",
+    "file": "thorncrown.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "ashrobe",
+    "name": "Ashweave",
+    "category": "Robe",
+    "status": "In game",
+    "file": "ashrobe.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "glasswand",
+    "name": "Glasswinter branch",
+    "category": "Wand",
+    "status": "In game",
+    "file": "glasswand.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "springheart",
+    "name": "Heart of the grove",
+    "category": "Charm",
+    "status": "In game",
+    "file": "springheart.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "tidefocus",
+    "name": "Drowned star",
+    "category": "Focus",
+    "status": "In game",
+    "file": "tidefocus.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "embercrown",
+    "name": "Lastlight diadem",
+    "category": "Head",
+    "status": "In game",
+    "file": "embercrown.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "winterheart",
+    "name": "Heart of stillness",
+    "category": "Charm",
+    "status": "In game",
+    "file": "winterheart.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "potion-0",
+    "name": "Bramble tonic",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "potion-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "potion-1",
+    "name": "Cinder cordial",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "potion-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "potion-2",
+    "name": "Moonwater vial",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "potion-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "food-0",
+    "name": "Orchard loaf",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "food-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "food-1",
+    "name": "Hearthbread",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "food-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "food-2",
+    "name": "Mooncake",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "food-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "scroll-0",
+    "name": "Vinebinding scroll",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "scroll-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "scroll-1",
+    "name": "Ember writ",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "scroll-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "scroll-2",
+    "name": "Lunar scripture",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "scroll-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "book-0",
+    "name": "Green grimoire",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "book-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "book-1",
+    "name": "Ashbound tome",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "book-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "book-2",
+    "name": "Book of tides",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "book-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "rune-0",
+    "name": "Root rune",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "rune-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "rune-1",
+    "name": "Sun rune",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "rune-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "rune-2",
+    "name": "Dream rune",
+    "category": "Spellcraft",
+    "status": "Future asset",
+    "file": "rune-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "crystal-0",
+    "name": "Verdant prism",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "crystal-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "crystal-1",
+    "name": "Fire quartz",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "crystal-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "crystal-2",
+    "name": "Amethyst shard",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "crystal-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "ore-0",
+    "name": "Mossiron ore",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "ore-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "ore-1",
+    "name": "Copper bloom",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "ore-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "ore-2",
+    "name": "Moonsteel ore",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "ore-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "herb-0",
+    "name": "Kingsfoil",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "herb-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "herb-1",
+    "name": "Sunpetal",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "herb-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "herb-2",
+    "name": "Nightbloom",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "herb-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "mushroom-0",
+    "name": "Moss cap",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "mushroom-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "mushroom-1",
+    "name": "Cinder morel",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "mushroom-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "mushroom-2",
+    "name": "Witchlight cap",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "mushroom-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "seed-0",
+    "name": "Worldseed",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "seed-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "seed-1",
+    "name": "Phoenix kernel",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "seed-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "seed-2",
+    "name": "Dreamseed",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "seed-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "feather-0",
+    "name": "Sylvan plume",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "feather-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "feather-1",
+    "name": "Firebird feather",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "feather-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "feather-2",
+    "name": "Mothwing quill",
+    "category": "Materials",
+    "status": "Future asset",
+    "file": "feather-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "egg-0",
+    "name": "Grove drake egg",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "egg-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "egg-1",
+    "name": "Emberbird egg",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "egg-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "egg-2",
+    "name": "Moonmoth cocoon",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "egg-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "skull-0",
+    "name": "Ancient skull",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "skull-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "skull-1",
+    "name": "Charred skull",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "skull-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "skull-2",
+    "name": "Oracle skull",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "skull-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "shell-0",
+    "name": "Jade spiral shell",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "shell-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "shell-1",
+    "name": "Amber conch",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "shell-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "shell-2",
+    "name": "Tidewhisper shell",
+    "category": "Curios",
+    "status": "Future asset",
+    "file": "shell-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "fish-0",
+    "name": "Riverglint fish",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "fish-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "fish-1",
+    "name": "Emberfin",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "fish-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "fish-2",
+    "name": "Moonwater koi",
+    "category": "Consumables",
+    "status": "Future asset",
+    "file": "fish-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "coin-0",
+    "name": "Verdant token",
+    "category": "Treasure",
+    "status": "Future asset",
+    "file": "coin-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "coin-1",
+    "name": "Sun sovereign",
+    "category": "Treasure",
+    "status": "Future asset",
+    "file": "coin-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "coin-2",
+    "name": "Moon obol",
+    "category": "Treasure",
+    "status": "Future asset",
+    "file": "coin-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "chest-0",
+    "name": "Rootwood coffer",
+    "category": "Treasure",
+    "status": "Future asset",
+    "file": "chest-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "chest-1",
+    "name": "Pyre strongbox",
+    "category": "Treasure",
+    "status": "Future asset",
+    "file": "chest-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "chest-2",
+    "name": "Astral chest",
+    "category": "Treasure",
+    "status": "Future asset",
+    "file": "chest-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "key-0",
+    "name": "Briar gate key",
+    "category": "Quest items",
+    "status": "Future asset",
+    "file": "key-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "key-1",
+    "name": "Furnace key",
+    "category": "Quest items",
+    "status": "Future asset",
+    "file": "key-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "key-2",
+    "name": "Moonwell key",
+    "category": "Quest items",
+    "status": "Future asset",
+    "file": "key-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "map-0",
+    "name": "Grove trail chart",
+    "category": "Quest items",
+    "status": "Future asset",
+    "file": "map-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "map-1",
+    "name": "Ashroad chart",
+    "category": "Quest items",
+    "status": "Future asset",
+    "file": "map-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "map-2",
+    "name": "Starfall map",
+    "category": "Quest items",
+    "status": "Future asset",
+    "file": "map-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "sword-0",
+    "name": "Briarblade",
+    "category": "Future gear",
+    "status": "Future asset",
+    "file": "sword-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "sword-1",
+    "name": "Cinder sword",
+    "category": "Future gear",
+    "status": "Future asset",
+    "file": "sword-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "sword-2",
+    "name": "Moonsteel rapier",
+    "category": "Future gear",
+    "status": "Future asset",
+    "file": "sword-2.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "shield-0",
+    "name": "Leafguard",
+    "category": "Future gear",
+    "status": "Future asset",
+    "file": "shield-0.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "shield-1",
+    "name": "Sunward shield",
+    "category": "Future gear",
+    "status": "Future asset",
+    "file": "shield-1.svg",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "shield-2",
+    "name": "Lunar aegis",
+    "category": "Future gear",
+    "status": "Future asset",
+    "file": "shield-2.svg",
+    "width": 64,
+    "height": 64
+  }
+]

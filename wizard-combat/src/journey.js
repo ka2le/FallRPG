@@ -1,8 +1,11 @@
 import {SPELLS,ACTIONS,CAMPS,terrain} from './data.js';
 import {courtAt,WORLD_HALF} from './landscape.js';
 import {HABITATS} from './habitats.js';
-export const SLOTS=[['weapon','Wand','✦'],['focus','Focus','◇'],['head','Head','♔'],['robe','Robe','♜'],['boots','Feet','⌁'],['charm','Charm','◈']];
+import {EXTRA_SLOTS,EXTRA_ITEMS,CAMP_BONUS_LOOT} from './equipment.js';
+export {SLOT_ROLES} from './equipment.js';
+export const SLOTS=[['weapon','Wand','✦'],['focus','Focus','◇'],['head','Head','♔'],['robe','Robe','♜'],['boots','Feet','⌁'],['charm','Charm','◈'],...EXTRA_SLOTS];
 export const ITEMS={
+ ...EXTRA_ITEMS,
  twig:{lore:'A spark is enough to begin.',name:'Hearth twig',slot:'weapon',icon:'✦',stats:{},detail:'A spark is enough to begin.'},
  wraps:{lore:'Well worn. Ready for another journey.',name:'Wayfarer wraps',slot:'robe',icon:'♜',stats:{},detail:'Well worn. Ready for another journey.'},
  reedwand:{lore:'Hums when the wind crosses its holes.',name:'Singing reed',slot:'weapon',icon:'✦',stats:{power:.08},detail:'+8% spell damage'},
@@ -26,9 +29,9 @@ export const ITEMS={
 
 // Display data for gear: rarity follows the level of the encounter that awards the item.
 export const RARITY=[{name:'Worn',color:'#b3ab9b'},{name:'Uncommon',color:'#8fd16a'},{name:'Rare',color:'#6cb4ff'},{name:'Epic',color:'#c48cff'},{name:'Legendary',color:'#ffad4a'}];
-export function itemLevel(id){return CAMPS.find(c=>c.reward===id)?.level||1;}
-export function itemRarity(id){const c=CAMPS.find(c=>c.reward===id);return !c?0:c.level<=3?1:c.level<=6?2:c.level<=8?3:4;}
-export const STAT_LINES={power:['Spell power','%'],hp:['Health',''],mana:['Mana',''],regen:['Mana / sec',''],armor:['Damage taken','%',-1],move:['Move speed','%'],bind:['Bind duration',' s'],area:['Frostburst radius',' m'],siphon:['Siphon healing','%']};
+export function itemLevel(id){return ITEMS[id]?.level||CAMPS.find(c=>c.reward===id)?.level||1;}
+export function itemRarity(id){const c=CAMPS.find(c=>c.reward===id);return ITEMS[id]?.rarity??(!c?0:c.level<=3?1:c.level<=6?2:c.level<=8?3:4);}
+export const STAT_LINES={power:['Spell power','%'],hp:['Health',''],mana:['Mana',''],regen:['Mana / sec',''],armor:['Damage taken','%',-1],move:['Move speed','%'],bind:['Bind duration',' s'],area:['Frostburst radius',' m'],siphon:['Siphon healing','%'],cooldown:['Utility cooldown','%',-1],blink:['Blink distance',' m'],companion:['Fox damage','%'],ward:['Shield charges',''],recovery:['Health / sec after 6s unharmed','']};
 export function statText(key,value){const [label,unit,sign=1]=STAT_LINES[key],n=unit==='%'?Math.round(value*100):value;return `${sign*n>0?'+':'−'}${Math.abs(n)}${unit} ${label}`;}
 export function gearTotals(equipment){const g={};for(const id of Object.values(equipment)){const it=ITEMS[id];if(it)for(const [key,value] of Object.entries(it.stats))g[key]=(g[key]||0)+value;}return g;}
 // Every number the character sheet shows, derived the same way combat uses them.
@@ -36,7 +39,8 @@ export function characterStats(level,g){
   const power=1+(level-1)*.09+(g.power||0),fire=SPELLS[0],frost=SPELLS[5],drain=SPELLS[4];
   return {hp:100+(level-1)*4+(g.hp||0),mana:100+(level-1)*3+(g.mana||0),regen:10+(g.regen||0),power,
     fire:fire.damage*power,fireDps:fire.damage*power/fire.rate,burn:4*power,frost:frost.damage*power,radius:frost.blast+(g.area||0),
-    bind:6+(g.bind||0),siphon:drain.damage*power,siphonHeal:.65+(g.siphon||0),armor:Math.min(.5,g.armor||0),move:7.5*(1+(g.move||0))};
+    bind:6+(g.bind||0),siphon:drain.damage*power,siphonHeal:.65+(g.siphon||0),armor:Math.min(.5,g.armor||0),move:7.5*(1+(g.move||0)),
+    cooldown:Math.min(.35,g.cooldown||0),blink:SPELLS[ACTIONS.blink].range+(g.blink||0),ward:6+(g.ward||0),companion:6*power*(1+(g.companion||0)),recovery:g.recovery||0};
 }
 export const QUESTS=[
  {id:'spark',name:'A spark in the briars',detail:'Clear First embers, just north of the Hearth.',need:1,kind:'camp',target:0,xp:35},
@@ -59,12 +63,13 @@ export class Journey{
   recalculate(){const g=gearTotals(this.equipment);this.gear=g;if(this.player){this.player.maxHp=100+(this.level-1)*4+(g.hp||0);this.player.maxMana=100+(this.level-1)*3+(g.mana||0);this.player.hp=Math.min(this.player.hp,this.player.maxHp);this.player.mana=Math.min(this.player.mana,this.player.maxMana);}this.revision++;}
   equip(id){const it=ITEMS[id];if(!it||!this.inventory.includes(id))return false;this.equipment[it.slot]=id;this.recalculate();this.emit('equip');return true;}
   unequip(slot){if(!this.equipment[slot])return false;delete this.equipment[slot];this.recalculate();return true;}
+  grantCampLoot(index,announce=true){for(const id of [CAMPS[index]?.reward,...(CAMP_BONUS_LOOT[index]||[])])if(ITEMS[id]&&!this.inventory.includes(id)){this.inventory.push(id);if(announce)this.emit('loot',{item:id});}}
   questProgress(q){if(q.kind==='habitats')return this.habitats.size;if(q.kind==='camp')return this.cleared.has(q.target)?1:0;if(q.kind==='type')return Math.min(q.need,this.killTypes[q.target]||0);if(q.kind==='courts')return this.courts.size;if(q.kind==='crowns')return [14,15,16].filter(i=>this.cleared.has(i)).length;return 0;}
   questAvailable(q){return !q.requires||this.claimed.has(q.requires);}
   claimQuest(id){const q=QUESTS.find(q=>q.id===id);if(!q||!this.questAvailable(q)||this.claimed.has(id)||this.questProgress(q)<q.need)return false;this.claimed.add(id);this.knowledge+=q.knowledge||0;this.gainXp(q.xp);this.emit('quest',{name:q.name});return true;}
   recordKill(e){this.killTypes[e.type]=(this.killTypes[e.type]||0)+1;this.gainXp(Math.round(e.xpReward));
     if(e.camp>=0&&!this.cleared.has(e.camp)&&this.enemies.filter(ally=>ally.camp===e.camp).every(ally=>ally.hp<=0)){
-      this.cleared.add(e.camp);const camp=CAMPS[e.camp];if(camp.reward&&!this.inventory.includes(camp.reward)){this.inventory.push(camp.reward);this.emit('loot',{item:camp.reward});}this.emit('clear',{camp:e.camp});this.revision++;
+      this.cleared.add(e.camp);this.grantCampLoot(e.camp);this.emit('clear',{camp:e.camp});this.revision++;
     }
   }
   explore(){const p=this.player;if(Math.hypot(p.x,p.z)>50&&!this.courts.has(courtAt(p.x,p.z))){this.courts.add(courtAt(p.x,p.z));this.revision++;}
@@ -81,6 +86,7 @@ export class Journey{
     this.inventory=[...new Set(['twig','wraps',...list(data.inventory).filter(id=>ITEMS[id])])];this.equipment={};
     for(const [slot,id] of Object.entries(data.equipment||{}))if(ITEMS[id]?.slot===slot&&this.inventory.includes(id))this.equipment[slot]=id;
     this.cleared=new Set(list(data.cleared).filter(i=>CAMPS[i]));this.discovered=new Set([0,...list(data.discovered).filter(i=>CAMPS[i])]);this.courts=new Set(list(data.courts).filter(i=>Number.isInteger(i)&&i>=0&&i<4));
+    for(const index of this.cleared)this.grantCampLoot(index,false);
     this.claimed=new Set(list(data.claimed).filter(id=>QUESTS.some(q=>q.id===id)));this.killTypes={};for(const [type,n] of Object.entries(data.killTypes||{}))this.killTypes[type]=Math.floor(num(n,0,100000,0));
     this.kills=Math.floor(num(data.kills,0,100000,0));this.deaths=Math.floor(num(data.deaths,0,100000,0));this.recalculate();
     const p=this.player,loc=data.position||{};p.x=num(loc.x,-WORLD_HALF+15,WORLD_HALF-15,0);p.z=num(loc.z,-WORLD_HALF+15,WORLD_HALF-15,8);p.y=num(loc.y,terrain(p.x,p.z)+1.7,500,terrain(p.x,p.z)+1.7);p.yaw=num(loc.yaw,-100000,100000,0);p.pitch=num(loc.pitch,-1.4,1.4,0);p.hp=p.maxHp;p.mana=p.maxMana;this.revision++;return true;

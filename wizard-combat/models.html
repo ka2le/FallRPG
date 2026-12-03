@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Sculpted monsters · 3D preview</title>
+<style>
+  body{margin:0;background:#16242a;color:#d9e2d6;font:12px Inter,system-ui,sans-serif}
+  .controls{padding:12px 18px;display:flex;gap:8px;align-items:center}button{background:#24383c;color:#e6dcbc;border:1px solid #e6dcbc33;border-radius:5px;padding:6px 10px;cursor:pointer}
+  #sheet{position:relative;margin:0 18px 24px}#sheet canvas{display:block;border-radius:8px}
+  #sheet h2{position:absolute;left:0;margin:0;font:500 14px Georgia;color:#e7d7a8;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+  #sheet small{position:absolute;text-align:center;color:#9fb1a8;letter-spacing:1px;text-transform:uppercase;font-size:9px}
+</style></head>
+<body>
+<div class="controls"><button id="pause">Pause</button><button id="spin">Turn</button><span id="info"></span></div>
+<div id="sheet"><canvas id="view"></canvas></div>
+<script type="module">
+  // Dev page: every sculpted species in every state the game feeds it, under the world's lighting.
+  // ?only=prowler,seedling  ?states=move,attack (name@0.2 offsets that cell's clock)  ?t=1.25 (freeze the clock)  ?yaw=35 ?pitch=12  ?cell=320  ?zoom=1.2
+  import * as THREE from 'three';
+  import {SCULPTED,createSculpted} from '/src/monsters/sculpted.js';
+  import {STATE} from '/src/monsters/rig.js';
+  import {SPECIES} from '/src/data.js';
+  const q=new URLSearchParams(location.search),list=v=>v?v.split(','):null,TAU=Math.PI*2;
+  const cycle=(def,s,t,frac)=>{s.move=frac;s.phase=t*def.speed*frac/def.model.stride(frac)*TAU;};
+  const STATES={
+    idle:()=>{},
+    walk:(s,t,def)=>cycle(def,s,t,.3),
+    move:(s,t,def)=>cycle(def,s,t,1),
+    windup:(s,t)=>{const k=t%1.6;s.windup=Math.min(1,k/.45);s.attack=k>.45?Math.max(0,1-(k-.45)/.35):0;if(k>.45)s.windup=0;},
+    attack:(s,t)=>{const k=t%.9;s.attack=Math.max(0,1-k/.35);},
+    hurt:(s,t)=>{const k=t%1.1;s.hurt=Math.max(0,1-k/.3);},
+    stun:s=>{s.stun=1;},
+    root:s=>{s.root=1;},
+    dodge:(s,t)=>{const k=t%1.4;s.dodge=k<.4?Math.sin(k/.4*Math.PI)*(Math.floor(t/1.4)%2?-1:1):0;},
+    death:(s,t)=>{const k=t%2.6;s.dead=Math.min(1,k/.85);s.fade=Math.min(1,Math.max(0,(k-.95)/.5));},
+  };
+  const types=(list(q.get('only'))||Object.keys(SCULPTED)).filter(t=>SCULPTED[t]),names=(list(q.get('states'))||Object.keys(STATES)).filter(n=>STATES[n.split('@')[0]]);
+  const cell=+q.get('cell')||220,zoom=+q.get('zoom')||1,pad=26,canvas=document.getElementById('view'),sheet=document.getElementById('sheet');
+  const W=names.length*cell,H=types.length*(cell+22);canvas.style.marginLeft=pad+'px';
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.setScissorTest(true);
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#d7e9ed','#4b534d',2));const sun=new THREE.DirectionalLight('#ffe4cd',2.1);sun.position.set(-50,90,-70);scene.add(sun);
+  const sky=new THREE.Color('#7f999c'),turf=new THREE.MeshStandardMaterial({color:'#6f8a52',roughness:1}),shade=new THREE.MeshBasicMaterial({color:'#101f1d',transparent:true,opacity:.25,depthWrite:false});
+  const camera=new THREE.PerspectiveCamera(26,1,.1,400),views=[];
+  types.forEach((type,row)=>{
+    const def={...SPECIES[type],model:SCULPTED[type]},title=document.createElement('h2');title.textContent=def.name;title.style.top=row*(cell+22)+'px';title.style.height=cell+'px';sheet.append(title);
+    names.forEach((name,col)=>{
+      const model=createSculpted(type,def.size),home=new THREE.Group();scene.add(home);
+      const lift=new THREE.Group();lift.position.y=def.size/2;lift.add(model.root);home.add(lift);
+      const ground=new THREE.Mesh(new THREE.CircleGeometry(12,40),turf);ground.rotation.x=-Math.PI/2;home.add(ground);
+      const blob=new THREE.Mesh(new THREE.CircleGeometry(def.size*.36,24),shade);blob.rotation.x=-Math.PI/2;blob.position.y=.02;home.add(blob);
+      const label=document.createElement('small');label.textContent=name;label.style.cssText=`left:${pad+col*cell}px;top:${row*(cell+22)+cell+5}px;width:${cell}px`;sheet.append(label);
+      views.push({model,home,def,fn:STATES[name.split('@')[0]],shift:+(name.split('@')[1]||0),row,col});
+    });
+  });
+  let paused=false,turning=q.has('spin'),clock=0,last=performance.now(),yaw=(+(q.get('yaw')??32))*Math.PI/180;const pitch=(+(q.get('pitch')??11))*Math.PI/180;
+  if(q.has('t')){clock=+q.get('t');paused=true;}
+  document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
+  document.getElementById('spin').onclick=()=>{turning=!turning;};
+  canvas.onpointermove=e=>{if(e.buttons)yaw-=e.movementX*.01;};
+  window.setClock=t=>{clock=t;paused=true;draw();};window.setYaw=d=>{yaw=d*Math.PI/180;draw();};
+  function draw(){
+    for(const v of views)v.home.visible=false;
+    for(const v of views){
+      v.home.visible=true;const s=STATE(),now=clock+v.shift;s.t=now;s.seed=3;v.fn(s,now,v.def);v.model.pose(s);v.model.rig.uniforms.uDissolve.value=s.fade||0;
+      const hit=s.hurt>.75;v.model.rig.mesh.material.color.setRGB(hit?2.3:1,hit?2.2:1,hit?2:1);v.model.rig.uniforms.uFlash.value=hit?.1:0;
+      const size=v.def.size,dist=(size*2.7+.9)/zoom,h=size*.42,c=v.home.position,mid=(v.def.model.centre||0)*Math.sin(yaw);
+      camera.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,h+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist+mid);camera.lookAt(0,h,mid);
+      const x=v.col*cell,y=H-(v.row*(cell+22)+cell);renderer.setViewport(x,y,cell,cell);renderer.setScissor(x,y,cell,cell);renderer.setClearColor(sky);renderer.render(scene,camera);v.home.visible=false;
+    }
+    document.getElementById('info').textContent=`t ${clock.toFixed(2)} · ${renderer.info.render.calls} draws/cell · drag to turn`;
+  }
+  function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!paused)clock+=dt;if(turning)yaw+=dt*.6;draw();requestAnimationFrame(frame);}
+  window.ready=true;requestAnimationFrame(frame);
+</script>
+</body></html>

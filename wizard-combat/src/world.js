@@ -4,6 +4,7 @@ import {CAMPS,COVER,SPECIES,SPELLS,SHIELD,terrain,seeded} from './data.js';
 import {MONSTER_ART} from './monsters/index.js';
 import {createRig,poseRig,setLod,STATE} from './monsters/rig.js';
 import {createCreature3D} from './monsters/ecological-3d.js';
+import {SCULPTED,sculptVisual,updateSculpted} from './monsters/sculpted.js';
 
 function texture(draw,w=256,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 const HIT=new THREE.Color(2.3,2.2,2),STUN=new THREE.Color(.78,.92,1.18),DRAIN=new THREE.Color(1.12,.84,1.22),ROOT=new THREE.Color(.86,1.06,.78),SLOW=new THREE.Color(.82,.96,1.16),PLAIN=new THREE.Color(1,1,1);
@@ -27,10 +28,16 @@ export class World {
     },512,512);
     this.shieldSurface=this.mesh(new THREE.PlaneGeometry(SHIELD.width*2,SHIELD.height*2),new THREE.MeshBasicMaterial({map,color:'#b2e8ff',transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}),0,0,0,this.ward);
     this.shieldCharges=[];
-    for(let i=0;i<SHIELD.charges;i++){const arc=this.mesh(new THREE.RingGeometry(.982,1,64,1,i*Math.PI/3+.09,Math.PI/3-.18),new THREE.MeshBasicMaterial({color:'#b9f3ff',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}),0,0,.004,this.ward);arc.scale.set(SHIELD.width,SHIELD.height,1);this.shieldCharges.push(arc);}
+    this.setShieldCharges(SHIELD.charges);
+  }
+  setShieldCharges(count){
+    for(const arc of this.shieldCharges){this.ward.remove(arc);arc.geometry.dispose();arc.material.dispose();}this.shieldCharges=[];
+    const angle=Math.PI*2/count,gap=angle*.086;
+    for(let i=0;i<count;i++){const arc=this.mesh(new THREE.RingGeometry(.982,1,64,1,i*angle+gap,angle-gap*2),new THREE.MeshBasicMaterial({color:'#b9f3ff',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}),0,0,.004,this.ward);arc.scale.set(SHIELD.width,SHIELD.height,1);this.shieldCharges.push(arc);}
   }
   updateShield(dt){
     const p=this.game.player;this.shieldFlash=Math.max(0,this.shieldFlash-dt*3);
+    if(this.shieldCharges.length!==(p.wardMax||SHIELD.charges))this.setShieldCharges(p.wardMax||SHIELD.charges);
     this.ward.visible=p.ward>0||this.shieldFlash>0;
     const fade=p.ward>0?Math.min(1,p.ward*3):this.shieldFlash;
     this.shieldSurface.material.opacity=fade*(.65+this.shieldFlash*.35);
@@ -59,6 +66,8 @@ export class World {
     const shadow=this.mesh(new THREE.CircleGeometry(s.size*.36,20),new THREE.MeshBasicMaterial({color:'#101f1d',opacity:.25,transparent:true,depthWrite:false}),0,0,0,group);shadow.rotation.x=-Math.PI/2;shadow.renderOrder=-1;
     this.scene.add(group);
     if(s.model3d){const model=createCreature3D(e.type);group.add(model.root);return {group,shadow,model};}
+    // Sculpted species are skinned 3D models; their painted rigs remain the HUD and bestiary portraits.
+    if(SCULPTED[e.type]){const v=sculptVisual(e.type,s.size,e);group.add(v.sculpt.root);return Object.assign(v,{group,shadow});}
     if(art){
       // Painted rig: billboard turns to the camera, `facing` flips side-view art toward its travel direction.
       const rig=createRig(art,s.size),facing=new THREE.Object3D();facing.add(rig.root,rig.lod);group.add(facing);
@@ -125,7 +134,7 @@ export class World {
         this.particle(ev.at,'#d8f7ff',2,.25);
         for(let i=0;i<24;i++){const dir=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(9);this.particle(ev.at,ev.color,.25,.5,dir);}
       }
-      if(ev.type==='shot'||ev.type==='hit'){const v=this.enemies.get(ev.enemy);if(v?.rig){if(ev.type==='shot')v.attack=1;else v.hurt=1;}}
+      if(ev.type==='shot'||ev.type==='hit'){const v=this.enemies.get(ev.enemy);if(v?.rig||v?.sculpt){if(ev.type==='shot')v.attack=1;else v.hurt=1;}}
       if(ev.type==='heal'){const v=this.enemies.get(ev.enemy);if(v?.rig)v.heal=1;}
       if(ev.type==='impact')for(let i=0;i<5;i++)this.particle(ev.at,ev.color,.45,.25+Math.random()*.15,{x:(Math.random()-.5)*3,y:Math.random()*2,z:(Math.random()-.5)*3});
       if(ev.type==='kill'){
@@ -150,6 +159,7 @@ export class World {
       // Visuals are created lazily; painted rigs stay visible briefly to play their death.
       if(!v){if(!near||e.hp<=0)continue;v=this.enemyVisual(e);this.enemies.set(e.id,v);}
       if(v.model){v.group.visible=near;if(near){v.group.position.set(e.x,e.y,e.z);v.model.update(e,dt,Math.hypot(e.x-p.x,e.z-p.z));v.shadow.visible=v.model.root.visible;v.shadow.position.y=terrain(e.x,e.z)-e.y+.07;}continue;}
+      if(v.sculpt){v.group.visible=near;if(!near)continue;v.group.position.set(e.x,e.y,e.z);v.shadow.visible=updateSculpted(v,e,dt,SPECIES[e.type],this.game,Math.hypot(e.x-p.x,e.z-p.z));v.shadow.position.y=terrain(e.x,e.z)-e.y+.07;v.shadow.material.opacity=.25*(e.hp>0?1:Math.max(0,1-v.deadT));continue;}
       if(v.rig){v.group.visible=near&&(e.hp>0||v.deadT<1.1);if(e.hp<=0&&!v.group.visible){v.deadT+=dt;continue;}if(!near)continue;v.group.position.set(e.x,e.y,e.z);this.updateRig(v,e,dt,p);v.shadow.position.y=terrain(e.x,e.z)-e.y+.07;continue;}
       v.group.visible=e.hp>0&&near;if(!v.group.visible)continue;
       const def=SPECIES[e.type];v.group.position.set(e.x,e.y,e.z);
@@ -169,5 +179,5 @@ export class World {
     for(const [id,m] of this.bullets)if(!live.has(id)){this.scene.remove(m);m.material.dispose();this.bullets.delete(id);}
     for(const fx of this.effects){fx.life-=dt;fx.object.material.opacity=Math.max(0,fx.life/fx.maxLife)*.75;if(fx.velocity){fx.object.position.x+=fx.velocity.x*dt;fx.object.position.y+=fx.velocity.y*dt;fx.object.position.z+=fx.velocity.z*dt;}if(fx.expand)fx.object.scale.setScalar((1-fx.life/fx.maxLife)*fx.expand);if(fx.life<=0){this.scene.remove(fx.object);fx.object.geometry?.dispose();fx.object.material.dispose();}}this.effects=this.effects.filter(f=>f.life>0);this.updateBeamVisual();this.renderer.render(this.scene,this.camera);
   }
-  disposeGroup(group){group.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.dispose();}});this.scene.remove(group);}
+  disposeGroup(group){group.traverse(o=>{if(!o.geometry?.userData.shared)o.geometry?.dispose();o.skeleton?.dispose();if(o.material){o.material.dispose();}});this.scene.remove(group);}
 }

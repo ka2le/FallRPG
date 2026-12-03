@@ -16,6 +16,16 @@ Opening route: First embers, Bind, Briar track, Shield, Watchstones, Frostburst,
 
 17 named encounters, levels 1–10, and roughly 140 roaming wilderness packs occupy four seasonal courts over an 832m landscape: northwest blossom woods, northeast mushroom wetlands, southeast amber woodland and southwest winterlands. Later fights include 8- and 12-enemy broods, healer groups and heavy keepers. Ordinary monsters remain roughly 2–4 accurate fire hits at a comparable level; heavies last longer. Both encounter stats and player spell power grow with level.
 
+## Equipment and item sprites
+
+The inventory (`I`) has twelve slots: wand, focus, head, robe, feet, charm, cloak, hands, belt, ring, relic and lantern. Each named camp grants its original item plus bonus equipment on its first clear. Existing version-2 saves receive the bonus items for camps already cleared.
+
+There are 37 collectible items, including 18 new pieces. Relics specialize utility cooldowns (capped at 35% reduction), Blink distance or fox damage. Lanterns add Shield charges, Frostburst reach or health recovery after six seconds without taking damage. Cloaks, gloves, belts and rings offer complementary bonuses and some deliberate stat tradeoffs. Unequipping retains the item in the satchel.
+
+Open `item-atlas.html` (also linked in the satchel) to search/filter all 100 transparent 64×64 SVG sprites, inspect them at 32/64/96px and download individual files. The 63 entries marked **Future asset** are prepared art for consumables, spellcraft, materials, curios, treasure, quest items and future weapons; their corresponding systems are not yet implemented.
+
+The reusable files and JSON manifest live in `public/sprites/items/`. Run `npm run sprites` after editing `src/art/items.js` or `src/art/item-library.js`; production builds regenerate them automatically. The art extends the game's code-native SVG style and needs no external art service.
+
 ## Controls
 
 | Input | Ability | Level |
@@ -60,7 +70,7 @@ Seeded ecological dressing adds clustered undergrowth, fungi, deadwood, remains 
 
 Low/Balanced/High control resolution, tree detail and view distance. Optional frame stats show FPS, draw calls and triangles. Performance measurements are local observations, not guarantees across hardware.
 
-Boulders and logs are solid and jumpable; tree trunks block movement, sight and spells while foliage remains decorative. The Hearth stones are decorative. Pools are shallow and traversable. The ten original species retain their painted, animated SVG rigs; six ecological species use articulated 3D models with oriented body/head hit regions. Navigation uses local corner routing around natural cover. Wilderness groups vary by biome and distance, roam near their home, and grant XP without duplicating named encounter rewards. Wilderness respawns take at least three minutes and wait until the player is more than 60m away. Pacing needs continued human playtesting.
+Boulders and logs are solid and jumpable; tree trunks block movement, sight and spells while foliage remains decorative. The Hearth stones are decorative. Pools are shallow and traversable. The ten original species retain their painted, animated SVG rigs, and the Briar Seedling and Thorn Prowler are now sculpted 3D models in the world (see Sculpted monsters); six ecological species use articulated 3D models with oriented body/head hit regions. Navigation uses local corner routing around natural cover. Wilderness groups vary by biome and distance, roam near their home, and grant XP without duplicating named encounter rewards. Wilderness respawns take at least three minutes and wait until the player is more than 60m away. Pacing needs continued human playtesting.
 
 ## Living habitats
 
@@ -95,6 +105,14 @@ Animation state from combat: `move`/`phase` (gait), `windup`, `attack` (shot or 
 
 To add a species: copy `seedling.js` (the commented reference), draw parts back to front, add it to `monsters/index.js`, and preview every state at `/bestiary.html` during `npm run dev`. `tests/art.test.js` checks part trees and that every state yields finite poses.
 
+### Sculpted monsters
+
+Species listed in `monsters/sculpted.js` are drawn in the world as skinned 3D models; their painted rigs stay as the HUD and bestiary portraits, and their stats, AI and spherical hit regions are unchanged. So far: `seedling` (Briar Seedling) and `prowler` (Thorn Prowler).
+
+`monsters/sculpt-kit.js` builds a whole creature as one skinned mesh from lofts, balls, spikes and leaf blades. Colour is painted per vertex with a baked top light; two glow channels drive eyes and sap; a dark inverted hull gives the inked outline, weighted per piece. A creature is two draw calls (body and outline; the outline drops beyond about 50 m) and geometry is built once per species. Limbs can be posed with two-bone IK (`rig.limb`, `rig.reach`), which is how the Prowler keeps its paws planted while it crouches, pounces and gallops.
+
+A species file (`seedling-3d.js` is the commented reference) exports `ref` (the size it is sculpted at), `stride(move)` in metres per step cycle, `build()` and `animate(rig, state)`, using the same state fields as the painted rigs. The world driver (`updateSculpted`) turns a creature toward its travel direction, squares it up to the player to attack, leans it with the slope, flashes it on hits and dissolves it after the death pose. Preview every state at `/models.html` during `npm run dev` (`?only=prowler&states=move@0,move@0.1&yaw=90&cell=400`). `tests/sculpted.test.js` checks geometry, budgets, every state, planted paws and the driver.
+
 ### Bestiary
 
 | Species | Creature | Behaviour shown in its rig |
@@ -127,5 +145,5 @@ To add a species: copy `seedling.js` (the commented reference), draw parts back 
 - `journey.js`: knowledge, loot, equipment, quests and save validation.
 - `feyworld.js`: adapted procedural scenery, instancing and detail levels.
 - `journey-ui.js`: codex tabs, spell tree, inventory/paper doll, journal, map and bestiary.
-- `monsters/`: rig runtime (`rig.js`) and painted species. `art/`: item, spell and paper-doll SVG art.
+- `monsters/`: rig runtime (`rig.js`) and painted species; sculpt kit (`sculpt-kit.js`, `sculpted.js`) and 3D species (`*-3d.js`). `art/`: item, spell and paper-doll SVG art.
 - Tests cover combat, progression/counter timing, gear, rewards, homing/cover, utility spells and save round trips.

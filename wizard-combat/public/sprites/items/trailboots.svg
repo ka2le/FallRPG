@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ia-tbl" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#9a6e46"/><stop offset="1" stop-color="#4c321f"/></linearGradient></defs><path d="M14,10 L28,10 L29,40 Q30,44 36,45 L48,47 Q54,48 54,53 L54,56 L13,56 L13,44 Z" fill="url(#ia-tbl)" stroke="#1a130e" stroke-width="1.8" stroke-linejoin="round"/>
+   <path d="M13,53 L54,53 L54,57 Q34,59 13,57 Z" fill="#2e2118" stroke="#1a130e" stroke-width="1.4"/>
+   <path d="M12,9 L30,9 L30,17 L12,17 Z" fill="#6f8f45" stroke="#1a130e" stroke-width="1.6" stroke-linejoin="round"/>
+   <path d="M17,22 L26,24 M17,28 L26,30" stroke="#1a130e" stroke-width="1" opacity=".45"/>
+   <path d="M16,20 L16,44" stroke="#fff" stroke-width="1.2" opacity=".2"/><path d="M12,22 Q22,18 30,26 Q20,30 14,36 Q22,38 30,44" stroke="#1a130e" stroke-width="3" fill="none"/><path d="M12,22 Q22,18 30,26 Q20,30 14,36 Q22,38 30,44" stroke="#7da34a" stroke-width="1.6" fill="none"/><path d="M20,20 l-2,-4 M26,30 l3,-3 M18,37 l-3,2" stroke="#e8d6a6" stroke-width="1.6" stroke-linecap="round"/></svg>

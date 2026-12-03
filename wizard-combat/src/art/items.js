@@ -1,5 +1,6 @@
 // Inventory art: one 64×64 SVG icon per item, plus faint slot silhouettes.
 // Gradients are namespaced per item so many icons can share one document.
+import {EXTRA_ITEM_ART} from './item-library.js';
 const O='#1a130e';
 const lg=(id,stops,x2=0,y2=1,x1=0,y1=0)=>`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const rg=(id,stops,cx=.4,cy=.35,r=.7)=>`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`;
@@ -36,6 +37,7 @@ function boots(k,{leather,dark,cuff,sole,extra=''}){
 function pendant(k,cord,body){return `<path d="M18,6 Q32,26 46,6" fill="none" stroke="${O}" stroke-width="3"/><path d="M18,6 Q32,26 46,6" fill="none" stroke="${cord}" stroke-width="1.6"/>${body}`;}
 
 export const ITEM_ART={
+  ...EXTRA_ITEM_ART,
   twig:wand('ia-tw',{shaft:'#9a7650',dark:'#4e3826',tip:'#ffb35c',halo:'#e1601d',
     extra:`<path d="M30,38 Q24,34 22,28 Q28,30 31,35 Z" fill="#8cc35c" stroke="${O}" stroke-width="1.2"/><circle cx="36" cy="31" r="2" fill="#5a4030" stroke="${O}" stroke-width="1"/>`,
     tipShape:`<path d="M44,24 Q47,15 52,12 Q50,20 47,26 Z" fill="#7c5c3e" stroke="${O}" stroke-width="1.4"/><circle cx="51" cy="13" r="4" fill="url(#ia-twt)"/><path d="M51,6 L51,9 M57,13 L54,13 M55,8 L53,10" stroke="#ffd28c" stroke-width="1.4" stroke-linecap="round"/>`}),
@@ -78,6 +80,12 @@ export const ITEM_ART={
     pendant('ia-wh','#c9d9e6',`<circle cx="32" cy="40" r="14" fill="#a6e8ff" opacity=".5" filter="url(#ia-whg)"/><path d="M32,55 L17,40 L19,30 L26,26 L32,32 L38,26 L45,30 L47,40 Z" fill="url(#ia-wh)" stroke="${O}" stroke-width="1.7" stroke-linejoin="round"/><path d="M32,32 L32,55 M17,40 L32,42 L47,40 M26,26 L32,42 L38,26" stroke="#fff" stroke-width=".8" fill="none" opacity=".5"/><path d="M14,30 l4,1 M50,30 l-4,1 M32,22 l0,3" stroke="#e6faff" stroke-width="1.4" stroke-linecap="round"/>`)),
 };
 export const SLOT_ART={
+  cloak:'<path d="M24 10Q32 5 40 10L53 54 32 49 11 54ZM24 10Q32 25 40 10"/>',
+  gloves:'<path d="M16 54V30L13 19 19 16 24 31V12H30L32 30 36 14H42L39 37 49 30 54 35 38 54Z"/>',
+  belt:'<path d="M8 25Q32 17 56 25V43Q32 35 8 43Z"/><rect x="24" y="22" width="16" height="21" rx="2"/>',
+  ring:'<ellipse cx="32" cy="39" rx="17" ry="18"/><path d="M23 19L32 8 41 19 37 29H27Z"/>',
+  relic:'<path d="M17 9H47M17 55H47M22 10Q22 25 32 32Q42 39 42 54M42 10Q42 25 32 32Q22 39 22 54"/>',
+  lantern:'<path d="M24 16V10Q32 0 40 10V16M17 23L22 53H42L47 23ZM16 23V17L32 10 48 17V23ZM22 57H42M32 30Q22 42 32 46Q42 42 32 30Z"/>',
   weapon:'<path d="M12,56 L46,20 M44,14 L52,22" />',
   focus:'<circle cx="32" cy="30" r="15"/><path d="M32,45 L32,56"/>',
   head:'<path d="M14,52 Q12,12 32,10 Q52,12 50,52 Z M22,52 Q22,26 32,24 Q42,26 42,52"/>',
@@ -86,4 +94,5 @@ export const SLOT_ART={
   charm:'<path d="M18,8 Q32,26 46,8"/><path d="M32,28 Q44,40 32,54 Q20,40 32,28 Z"/>',
 };
 export const slotIcon=slot=>`<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${SLOT_ART[slot]}</svg>`;
-export const itemIcon=id=>ITEM_ART[id]||'';
+let instance=0;
+export const itemIcon=id=>{const art=ITEM_ART[id]||'',prefix=`item${instance++}-`;return art.replace(/id="([^"]+)"/g,(_,key)=>`id="${prefix}${key}"`).replace(/url\(#([^)]+)\)/g,(_,key)=>`url(#${prefix}${key})`);};

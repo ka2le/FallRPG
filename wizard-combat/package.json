@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sprites": "node scripts/export-item-sprites.mjs",
+    "prebuild": "npm run sprites",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "test": "node --test tests/*.test.js"
