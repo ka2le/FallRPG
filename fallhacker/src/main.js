@@ -86,12 +86,18 @@ function updateHud(){
 }
 let touch=null,holding=false,lastCommand=0;
 let hintTimer=0,suppressClickUntil=0,lastTouch=0;
-function hideHint(){clearTimeout(hintTimer);$('control-hint').hidden=true;}
+let hintAnchor=null;
+function hideHint(){clearTimeout(hintTimer);hintAnchor=null;$('control-hint').hidden=true;}
+function positionHint(){
+  if(!hintAnchor)return;
+  const hint=$('control-hint'),rect=hintAnchor.getBoundingClientRect();
+  hint.style.left=`${Math.max(120,Math.min(innerWidth-120,rect.left+rect.width/2))}px`;
+  hint.style.top=`${rect.top<80?rect.bottom+8:rect.top-54}px`;
+}
 function showHint(control){
   if(!control?.dataset.hint)return;
-  const hint=$('control-hint'),rect=control.getBoundingClientRect();(menu.open?menu:welcome.open?welcome:$('game')).append(hint);
-  hint.textContent=control.dataset.hint;hint.style.left=`${Math.max(120,Math.min(innerWidth-120,rect.left+rect.width/2))}px`;
-  hint.style.top=`${rect.top<80?rect.bottom+8:rect.top-54}px`;hint.hidden=false;
+  const hint=$('control-hint');(menu.open?menu:welcome.open?welcome:$('game')).append(hint);
+  hintAnchor=control;hint.textContent=control.dataset.hint;positionHint();hint.hidden=false;
 }
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')showHint(e.target.closest('[data-hint]'));});
 document.addEventListener('pointerout',e=>{if(e.target.closest('[data-hint]'))hideHint();});
@@ -175,7 +181,7 @@ try {
   vialStyle.width=`${vial.w/vial.h*30}px`;
   vialStyle.backgroundSize=`${art.atlas.width/vial.w*100}% ${art.atlas.height/vial.h*100}%`;
   vialStyle.backgroundPosition=`${vial.x/(art.atlas.width-vial.w)*100}% ${vial.y/(art.atlas.height-vial.h)*100}%`;
-  renderer=new Renderer(canvas,art,game);window.addEventListener('resize',()=>{renderer.resize();clearInput();if(packOpen)positionPack();});renderWeapons();updateHud();welcome.showModal();
+  renderer=new Renderer(canvas,art,game);window.addEventListener('resize',()=>{renderer.resize();clearInput();if(packOpen)positionPack();positionHint();});renderWeapons();updateHud();welcome.showModal();
   if(import.meta.env.DEV)window.fallhacker={get game(){return game;},get renderer(){return renderer;},get paused(){return !active();},save,command:(x,y)=>game.command(x,y)};
   let last=performance.now(),mapTime=0;
   function frame(now){

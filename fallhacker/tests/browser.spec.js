@@ -48,6 +48,23 @@ test('pause uses short actions and icon tools; weapon choices are sprites beside
   await page.evaluate(()=>{fallhacker.game.weapons.push({kind:'sword',name:'Short sword',min:10,max:14,reach:56,interval:.94},{kind:'spear',name:'Cave spear',min:9,max:14,reach:82,interval:1.1});});
   await page.locator('#pack').click();await expect(page.locator('#weapons canvas')).toHaveCount(3);await expect(page.locator('#pack-panel h2')).toHaveCount(0);await page.getByRole('button',{name:/Cave spear ·/}).hover();await expect(page.locator('#weapon-detail')).toContainText('82 reach');await page.screenshot({path:'artifacts/weapon-rack.png'});await page.getByRole('button',{name:/Cave spear ·/}).click();await expect(page.locator('#pack-panel')).toBeHidden();await page.locator('#pack').click();await page.getByRole('button',{name:/Short sword ·/}).click();await expect(page.locator('#weapon-name')).toHaveText('Short sword');await expect(page.locator('#pack-panel')).toBeHidden();
 });
+test('pause hint follows the focused sound button on resize and stays dismissed after blur',async({page})=>{
+  await enter(page);
+  await page.keyboard.press('Escape');
+  const audio=page.locator('#audio'),hint=page.locator('#control-hint');
+  await expect(hint).toHaveText('Mute sound');
+  for(const [width,height] of [[390,844],[844,390],[1152,820]]){
+    await page.setViewportSize({width,height});
+    await expect(audio).toBeFocused();
+    await expect.poll(async()=>{
+      const b=await audio.boundingBox(),h=await hint.boundingBox();
+      return h && Math.abs(h.x+h.width/2-b.x-b.width/2)<1 && h.y===b.y+b.height+8;
+    }).toBe(true);
+  }
+  await page.locator('#resume').focus();
+  await page.setViewportSize({width:390,height:844});
+  await expect(hint).toBeHidden();
+});
 test('touch hold explains an action without arming it, and tapping still arms normally',async({browser})=>{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage();await enter(page);
   await page.locator('#special').dispatchEvent('pointerdown',{pointerId:9,pointerType:'touch',button:0});await page.waitForTimeout(500);await expect(page.locator('#control-hint')).toContainText('Charged Strike');await expect(page.locator('#special')).toHaveAttribute('aria-pressed','false');await page.locator('#special').dispatchEvent('pointerup',{pointerId:9,pointerType:'touch'});await page.locator('#special').dispatchEvent('click');await expect(page.locator('#special')).toHaveAttribute('aria-pressed','false');
